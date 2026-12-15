@@ -1,0 +1,787 @@
+{
+  "project": "DEADZONE 3D AI",
+  "version": "1.2.0",
+  "base_game_commit": "79edca1f254aa658809b6f72f9a74c35ec00327c",
+  "distribution_date": "2026-11-30",
+  "distribution_updates": [
+    "Simple SETUP.md and .nvmrc",
+    "Current public resource links and native Python version guidance",
+    "Typecheck generates route types on a fresh checkout",
+    "Mission test supports Windows Python naming and PYTHON selection",
+    "Regenerated matching code study copies"
+  ],
+  "external_runtime": "Browser Python loads Pyodide 0.27.7 from jsDelivr; internet is required",
+  "notes": "The manifest excludes itself. Native laboratory extensions are separate from playable gameplay. Dependency installs and build output are not included.",
+  "files": [
+    {
+      "path": ".github/workflows/quality.yml",
+      "bytes": 572,
+      "sha256": "55d46d4e02afe9362d708043f610c38a152e330a2dc7662f821cb7a1583bd700"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 101,
+      "sha256": "5c6f0ca7e9df29392ebb76e6f0327eb3a29231de0e62fccb3ab0f506883515ba"
+    },
+    {
+      "path": ".nvmrc",
+      "bytes": 8,
+      "sha256": "584f19ccde29925286e32f566a2aa06c89efb4e2eb2bb2fc9ea5d56e2d190ac4"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 1129,
+      "sha256": "89c76143ffe744b9048dcc4bbc66acc76786f847426243237382405e04c5f717"
+    },
+    {
+      "path": "README.md",
+      "bytes": 10472,
+      "sha256": "9498d680a96be8a927bd192d4826f5aa3bf811260b4929871e595cbdb1c816f3"
+    },
+    {
+      "path": "SETUP.md",
+      "bytes": 6494,
+      "sha256": "47a472ed1dd6b88efd674f7d791c9b5dbc29671ec847d1fa9db78dcd1269146a"
+    },
+    {
+      "path": "app/error.tsx",
+      "bytes": 742,
+      "sha256": "228b6f1c0b2c6ea5f6d86708551c0cc5f28211f98080dfdff8bf07374df3ddba"
+    },
+    {
+      "path": "app/globals.css",
+      "bytes": 38307,
+      "sha256": "2062fd59b80df88bd84396e35b01258803c97b971199da103d90f0a2c4bd67f2"
+    },
+    {
+      "path": "app/layout.tsx",
+      "bytes": 531,
+      "sha256": "130414295af1a1f6dfa7aae886ca82752ff81ec51617023298760c08e79136e2"
+    },
+    {
+      "path": "app/page.tsx",
+      "bytes": 245,
+      "sha256": "c79b6d1c642186f9613ff9aa8081c404748f691cee5ec92a51dd87c7bf9dcff8"
+    },
+    {
+      "path": "benchmarks/advanced_analysis.py",
+      "bytes": 3183,
+      "sha256": "2558420fa3267685713d785842f48c2eed8533fa0b396b34abe4d590ed2d98ed"
+    },
+    {
+      "path": "benchmarks/benchmark_runner.py",
+      "bytes": 5318,
+      "sha256": "b9f56b0e2be78364825cfdc2755ecdd68a93055899048c779cf0c990ec0f2b8e"
+    },
+    {
+      "path": "benchmarks/dynamic_pursuit.py",
+      "bytes": 5218,
+      "sha256": "b08c21cc5afd9638ebe34ea5ab5515bfbb54f48fff04c2d7eb785869998e9e8e"
+    },
+    {
+      "path": "benchmarks/generate_charts.py",
+      "bytes": 3491,
+      "sha256": "f5d7b25c82f7a102417d30bc0b819ce973e876d30ee930c27251fa20ac2a3184"
+    },
+    {
+      "path": "benchmarks/moving_ai_parser.py",
+      "bytes": 4025,
+      "sha256": "ef38aafbf385f707646efcfea0be66ce7109f01bc743b9994038d6c63fa04f01"
+    },
+    {
+      "path": "components/App.tsx",
+      "bytes": 15874,
+      "sha256": "f2719e725738c91d600b4772b21a71ad7c2c892a36ad95ddc7234ca33f38f877"
+    },
+    {
+      "path": "components/PlayHUD.tsx",
+      "bytes": 24396,
+      "sha256": "5dddaa763efd2043f4f919310ff46f39ada4276ef4b9a6f909babbfd9693d4bf"
+    },
+    {
+      "path": "components/World.tsx",
+      "bytes": 21618,
+      "sha256": "c51d4d6c31dd1b25db46719b58716e5dae8d503fb33c5f122590a198e92b30e5"
+    },
+    {
+      "path": "components/game/AudioDirector.tsx",
+      "bytes": 5861,
+      "sha256": "18179f12427ef409872622e60906bd19f742d32338e27c6c7f40f8747a3458de"
+    },
+    {
+      "path": "components/game/CombatEffects.tsx",
+      "bytes": 2956,
+      "sha256": "f67d4122a6517abcd06e1ffc9d1d744e1f0a6caca5b5f8fe2c9695b5124709ee"
+    },
+    {
+      "path": "components/game/GameController.tsx",
+      "bytes": 17782,
+      "sha256": "0bfea83578831ce48647681057b81c53a444993b17a9f3008ad9f996af0c360b"
+    },
+    {
+      "path": "components/game/GraphicsFallback.tsx",
+      "bytes": 1576,
+      "sha256": "5e64a4302505dc89745efa671772d87c50fa64e5ebb45b554b730113340dc280"
+    },
+    {
+      "path": "components/ui/AlgorithmArena.tsx",
+      "bytes": 11743,
+      "sha256": "65c02d498083c6cf82753cacafc0056c13be8fdcaab034b34ac70a5899e7e5ee"
+    },
+    {
+      "path": "components/ui/PerformanceDashboard.tsx",
+      "bytes": 12895,
+      "sha256": "1852fecb0ffd0dadfcbe9f967917793ff2a94414226a6263a7370371634e043d"
+    },
+    {
+      "path": "components/ui/shared.ts",
+      "bytes": 1754,
+      "sha256": "39daefc9aad926bb1e16a21fb7a5c66f3dbf06c5e4034de93a964862a744f27b"
+    },
+    {
+      "path": "datasets/README.md",
+      "bytes": 225,
+      "sha256": "f669c04ee5ef91e3eba55752e400a31bf7e40ef9a01a2bbfd5719ebcdd965dd7"
+    },
+    {
+      "path": "docs/ALGORITHMS.md",
+      "bytes": 6279,
+      "sha256": "587259536c63f3895f2c804d373bf653f59fe1c8701421df8cfe7d1ac00faaf6"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "bytes": 4014,
+      "sha256": "2b0c380f59b62ed0eacad7761997c53e2c7191b3562d166cf9fc9b6426e08cd9"
+    },
+    {
+      "path": "docs/COURSE_ALIGNMENT.md",
+      "bytes": 3146,
+      "sha256": "7d653c3be886e169dc46ddc3b91a1f0152954df08dd208194c3ad5057db9dee7"
+    },
+    {
+      "path": "docs/DATASET.md",
+      "bytes": 1698,
+      "sha256": "65784cb5debdb6c258c33eb72199917650b418ac5fc53c2ae5165aafb3c60a40"
+    },
+    {
+      "path": "docs/EVALUATION.md",
+      "bytes": 2030,
+      "sha256": "7cfa5be1e2836535d87c00a8da0ad4d439dc3379346351869fe868a4de53bac8"
+    },
+    {
+      "path": "docs/IMPLEMENTATION_PLAN.md",
+      "bytes": 906,
+      "sha256": "37d76f4fee6e6ff174b85c18d5ec9ecd78e93d55c9a2e695471053dd7f172b2a"
+    },
+    {
+      "path": "docs/IMPLEMENTATION_SUMMARY.md",
+      "bytes": 3406,
+      "sha256": "766448b4193fbb3136fe98eff6a4cc6d545a3329493a2930e98c4a78abbba53f"
+    },
+    {
+      "path": "docs/LAUNCH_READINESS.md",
+      "bytes": 5032,
+      "sha256": "bd02fdd0377dc56c08c227c7557446409f44144c2ed7dcc6b2a6f6c1312202a0"
+    },
+    {
+      "path": "docs/LITERATURE_REVIEW.md",
+      "bytes": 1947,
+      "sha256": "ea9c294a725be0b8ffea8fc226e4d8480355fa1b8c7eb331511881a00533e43f"
+    },
+    {
+      "path": "docs/PROJECT_PROPOSAL.md",
+      "bytes": 2021,
+      "sha256": "e3b3462eb05e3b0010b9f7f7516e30414d59c738ebf5d5e46229d7f8f77c47ca"
+    },
+    {
+      "path": "docs/RELEASE_1_2.md",
+      "bytes": 7988,
+      "sha256": "fa36b886c677ead752e0315a708cf2f3318a4db98b3e2c17cd2053e6f2da326e"
+    },
+    {
+      "path": "docs/REPORT_DRAFT.md",
+      "bytes": 4336,
+      "sha256": "48c7fa0764aeff846cfbe3d4c42d231acc1c353f6192dedcaf28f07782df8a96"
+    },
+    {
+      "path": "docs/SOUND_AND_GAME_FEEL.md",
+      "bytes": 6284,
+      "sha256": "9c865b306ecc382fd54e211311a5c33172b05c7e5873b3245aa3d6d3d44d5251"
+    },
+    {
+      "path": "docs/TEAM_CONTRIBUTIONS.md",
+      "bytes": 829,
+      "sha256": "2abb164020ae6f89c06ca3b351efcaa04266fce73b8d6d156f6c8c238ac03585"
+    },
+    {
+      "path": "docs/VIVA_PREPARATION.md",
+      "bytes": 21604,
+      "sha256": "a71527bea040f375afae3a5203d7c6d12d6ce6da73032855cfff1077810930dc"
+    },
+    {
+      "path": "docs/code-walkthrough/README.md",
+      "bytes": 5636,
+      "sha256": "f3cbfe6a498c6e0075481fce345567bb0cf076829fabc9331950200f0e8b0f50"
+    },
+    {
+      "path": "docs/code-walkthrough/app__error.tsx.annotated.txt",
+      "bytes": 5003,
+      "sha256": "b9e778e54713447d5a923cf3d93aad86c91928ad1179f0ddd1b05804b3315251"
+    },
+    {
+      "path": "docs/code-walkthrough/app__layout.tsx.annotated.txt",
+      "bytes": 3980,
+      "sha256": "29de52aef96cd4e62fec730326741c29024a833cf07b88b4879c89e6ab6d9d66"
+    },
+    {
+      "path": "docs/code-walkthrough/app__page.tsx.annotated.txt",
+      "bytes": 1997,
+      "sha256": "a720b096e537505b91853e5faa4ca59f75804950542bfb30eb5bdc2e4e46f0de"
+    },
+    {
+      "path": "docs/code-walkthrough/benchmarks__advanced_analysis.py.annotated.txt",
+      "bytes": 7263,
+      "sha256": "9edbe2622277b0db9dd5008b26fdfce3cc37f9713bda78cddcf46659fed82cff"
+    },
+    {
+      "path": "docs/code-walkthrough/benchmarks__benchmark_runner.py.annotated.txt",
+      "bytes": 11721,
+      "sha256": "6a6b8fc5bffa14739725cbd95ed9ae1caaa04c7db4644473004c50ea23eb2c9b"
+    },
+    {
+      "path": "docs/code-walkthrough/benchmarks__dynamic_pursuit.py.annotated.txt",
+      "bytes": 10773,
+      "sha256": "6bd2a70d3c0bbdc14e3f48b04521ee13a5b64059ab03fa52579c0a42f2dc54c7"
+    },
+    {
+      "path": "docs/code-walkthrough/benchmarks__generate_charts.py.annotated.txt",
+      "bytes": 7619,
+      "sha256": "f48459138be7b8c1efc7215ba7d9ce7418b595a4a5554d3c021e46a4ef1127f9"
+    },
+    {
+      "path": "docs/code-walkthrough/benchmarks__moving_ai_parser.py.annotated.txt",
+      "bytes": 9142,
+      "sha256": "a5b6c45df96838aa8fe8633554cd759c03900c5f339d5effdb2f20b340e90434"
+    },
+    {
+      "path": "docs/code-walkthrough/components__App.tsx.annotated.txt",
+      "bytes": 108334,
+      "sha256": "014ed439bc5e06b1e049275ec7ab8554ac4fc9b42407e4eef4a21a4decf81098"
+    },
+    {
+      "path": "docs/code-walkthrough/components__PlayHUD.tsx.annotated.txt",
+      "bytes": 155088,
+      "sha256": "07670dd98f30967b90e154951ebc5cfed63e04002d899d0fc129e79f1bf1de5b"
+    },
+    {
+      "path": "docs/code-walkthrough/components__World.tsx.annotated.txt",
+      "bytes": 139628,
+      "sha256": "33663b37809b7239dc4a9deedbde7f2594f4dbdbe60d83d6cf172ad6def10248"
+    },
+    {
+      "path": "docs/code-walkthrough/components__game__AudioDirector.tsx.annotated.txt",
+      "bytes": 40109,
+      "sha256": "16a84b5b550ade67a468e7f7705e65478fde8062e5a475160b44a608e9139771"
+    },
+    {
+      "path": "docs/code-walkthrough/components__game__CombatEffects.tsx.annotated.txt",
+      "bytes": 17033,
+      "sha256": "1cc0df5427e47a82fc6761a815cb5336efad3976467278dd57b3724a942b4973"
+    },
+    {
+      "path": "docs/code-walkthrough/components__game__GameController.tsx.annotated.txt",
+      "bytes": 63712,
+      "sha256": "20a6a64a766eb3d2455fce1964dcc45383afcd7622a7e66fe4f26d3004da3b9b"
+    },
+    {
+      "path": "docs/code-walkthrough/components__game__GraphicsFallback.tsx.annotated.txt",
+      "bytes": 7688,
+      "sha256": "e6774964397e870ec72506c46acdf5f208ed9e2d1388c561d53790c4de92a221"
+    },
+    {
+      "path": "docs/code-walkthrough/components__ui__AlgorithmArena.tsx.annotated.txt",
+      "bytes": 75246,
+      "sha256": "f2c088192bd0e3aa7321caa2e786098a8569d13fc9b881508aa9b756707d5246"
+    },
+    {
+      "path": "docs/code-walkthrough/components__ui__PerformanceDashboard.tsx.annotated.txt",
+      "bytes": 84699,
+      "sha256": "72ed7c49887ace8fae2ad71caefbab550bcc579680921cf67f3e8c798668da48"
+    },
+    {
+      "path": "docs/code-walkthrough/components__ui__shared.ts.annotated.txt",
+      "bytes": 8931,
+      "sha256": "418294265d9fc4cb2d35edd7f68cc9ac2d9987656acb6be224d11b373b654998"
+    },
+    {
+      "path": "docs/code-walkthrough/lib__ai.ts.annotated.txt",
+      "bytes": 34639,
+      "sha256": "c803bd4293b05caafc29266219fdc86e9ce81097dcb19df30c5ddf9a853cfb18"
+    },
+    {
+      "path": "docs/code-walkthrough/lib__audio.ts.annotated.txt",
+      "bytes": 115311,
+      "sha256": "4c5dc3bc7e36abefe3d3875012b0b1add22ad9f476e029356f0d71f6b9eef94d"
+    },
+    {
+      "path": "docs/code-walkthrough/lib__persistence.ts.annotated.txt",
+      "bytes": 17726,
+      "sha256": "99b4a0ba455b53f54f82e1fcdc520b6f226cc479e0ecf84da186c7f2ffff6648"
+    },
+    {
+      "path": "docs/code-walkthrough/lib__simulation.ts.annotated.txt",
+      "bytes": 129314,
+      "sha256": "67d84817bda8b25a300b4a99ec6baaa83239d286c18fd8293c80c0ebc58948d3"
+    },
+    {
+      "path": "docs/code-walkthrough/lib__store.ts.annotated.txt",
+      "bytes": 10242,
+      "sha256": "559474a2307ae69c5beeb4fb6176b835192af856b6a73e1da02dcab76d332d0c"
+    },
+    {
+      "path": "docs/code-walkthrough/lib__world.ts.annotated.txt",
+      "bytes": 17202,
+      "sha256": "39ac36c97288872872da2d85bcb36565af619468965a21e6899e54e8f285d335"
+    },
+    {
+      "path": "docs/code-walkthrough/public__ai-worker.js.annotated.txt",
+      "bytes": 9189,
+      "sha256": "74714b46bf7c93cef895a8094e8034e77275d7e72963e0f4ca0c803f58f16cda"
+    },
+    {
+      "path": "docs/code-walkthrough/public__python__ai.py.annotated.txt",
+      "bytes": 25068,
+      "sha256": "db8b176df4f5efbaf365ae8f4762494d541bbce048de54883e5e47a56b94a90f"
+    },
+    {
+      "path": "docs/code-walkthrough/python__advanced.py.annotated.txt",
+      "bytes": 32067,
+      "sha256": "b3e47b8058a5adef730c24fd7888c2c0e88088d45d472fd3485298c40f10c160"
+    },
+    {
+      "path": "docs/code-walkthrough/python__ml.py.annotated.txt",
+      "bytes": 25642,
+      "sha256": "595434d0104598c54c1fa7d375aade27c9c067d0b14819930c8ccf230206b735"
+    },
+    {
+      "path": "docs/code-walkthrough/scripts__check.mjs.annotated.txt",
+      "bytes": 4336,
+      "sha256": "5d82474116b50d5c1fb4ccebefa7bfc29d6bd1bb17ef11a1512ba550344a7766"
+    },
+    {
+      "path": "docs/code-walkthrough/scripts__generate_study_guide.py.annotated.txt",
+      "bytes": 22698,
+      "sha256": "a7bfc3db9aaeb3c6e30f26991527712834fb8286ede4b3a31e085d5f370e8da1"
+    },
+    {
+      "path": "docs/code-walkthrough/scripts__package_release.py.annotated.txt",
+      "bytes": 4841,
+      "sha256": "1904090b0e6ebf73321f927fc51b17b8f38ff0b28aa3e7562e323df8895ed310"
+    },
+    {
+      "path": "docs/code-walkthrough/scripts__serve.mjs.annotated.txt",
+      "bytes": 12646,
+      "sha256": "528f6d05a4e022bee6ccdac2a1e362ebc0260e2d81594d6cf118c30aa8a03cce"
+    },
+    {
+      "path": "docs/code-walkthrough/tests__ai-worker.test.mjs.annotated.txt",
+      "bytes": 19040,
+      "sha256": "e981c3e8e2a80a6a0b711cf04b49c72a65a362fa46e45d858766601f40b749cc"
+    },
+    {
+      "path": "docs/code-walkthrough/tests__audio.test.mjs.annotated.txt",
+      "bytes": 104848,
+      "sha256": "2c4a46ff803a086d44ca84b8d2ce8228f615402d1ab6b88205b55551cead6585"
+    },
+    {
+      "path": "docs/code-walkthrough/tests__gameplay.test.mjs.annotated.txt",
+      "bytes": 54737,
+      "sha256": "6cdc41d785ebded8dbe8062e6822d2fa50f9db8ceb76fd69acf8f8a0f6bcb702"
+    },
+    {
+      "path": "docs/code-walkthrough/tests__navigation.test.mjs.annotated.txt",
+      "bytes": 5606,
+      "sha256": "7d71cdaa23bee96e3c4118ae727717ab0ebdb47042453aa8b918c4a175f28be4"
+    },
+    {
+      "path": "docs/code-walkthrough/tests__persistence.test.mjs.annotated.txt",
+      "bytes": 12769,
+      "sha256": "1b861de165c4c399d69295138977eb2efcb4ec3309ae60193693f7448ccb125a"
+    },
+    {
+      "path": "docs/code-walkthrough/tests__rewards.test.mjs.annotated.txt",
+      "bytes": 63533,
+      "sha256": "54675dd28c9cd6c3ae77125281e2f459d59693b6732f40db6c7f8b8d65b7377d"
+    },
+    {
+      "path": "docs/code-walkthrough/tests__server.test.mjs.annotated.txt",
+      "bytes": 10667,
+      "sha256": "b496b8e0b16dbafed978cedd6f22eaa3dd724090f7c7f0c0b4acb34aa21ed384"
+    },
+    {
+      "path": "docs/code-walkthrough/tests__test_extensions.py.annotated.txt",
+      "bytes": 17636,
+      "sha256": "9048aa5638e7266763dedd338a2049a272f7c8b73ec16b7df1786765d0e91a05"
+    },
+    {
+      "path": "docs/code-walkthrough/tests__test_search.py.annotated.txt",
+      "bytes": 16661,
+      "sha256": "91db14ba4fed424e7874d266dfe5537242f04c4aa1c8f199b44bf899c4fd7e7d"
+    },
+    {
+      "path": "lib/ai.ts",
+      "bytes": 9222,
+      "sha256": "25e98f16670563a09d318c3d6c158cbfce2d6c73d73eb9cee371b92243a78d7d"
+    },
+    {
+      "path": "lib/audio.ts",
+      "bytes": 14472,
+      "sha256": "9f640f7a81d75db4989335ab513b6f24fad0fc790593d8df30eb6de0259a4b86"
+    },
+    {
+      "path": "lib/persistence.ts",
+      "bytes": 3347,
+      "sha256": "609828a770a313ebd532699633a9a5253642e5da26a89ff5491782b0acced50e"
+    },
+    {
+      "path": "lib/simulation.ts",
+      "bytes": 34071,
+      "sha256": "4657fb0d5a03200e8e357aba21ec34cfd6cf520d2b311e33e45bbc7fd827fb13"
+    },
+    {
+      "path": "lib/store.ts",
+      "bytes": 3714,
+      "sha256": "43b360d2c3828f2b462ed5c7fa0362d3174e61de8c73ecc7636f8cfa8a13127f"
+    },
+    {
+      "path": "lib/world.ts",
+      "bytes": 3452,
+      "sha256": "01852f75a4c403dc61b6caa61112bc23816207546872ab15bce50d6628c9b0df"
+    },
+    {
+      "path": "next-env.d.ts",
+      "bytes": 288,
+      "sha256": "1862ac4bbbc5192d4bf562161df66ea547ed3e67173100656ab606ae9797db2b"
+    },
+    {
+      "path": "next.config.ts",
+      "bytes": 143,
+      "sha256": "87fa553403ea6d615d3e8317a71e93f3db582e5e591543b8c405ae452093b8aa"
+    },
+    {
+      "path": "notebooks/clustering_analysis.ipynb",
+      "bytes": 477,
+      "sha256": "8535bae21066a3dcd73550e60dd7de522195ee75937fb53c432745b8cf45ac00"
+    },
+    {
+      "path": "notebooks/ml_analysis.ipynb",
+      "bytes": 469,
+      "sha256": "885a79a5e42b4ac6029addb20d22981a95a9899d662c2a566d3ce0ddd0331ca0"
+    },
+    {
+      "path": "notebooks/search_analysis.ipynb",
+      "bytes": 783,
+      "sha256": "ca650fb70c545374f6b693069c52caeab641b527023097f0b683457c94f9b510"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1467,
+      "sha256": "de3fcbf29ad82fce7475141421510dfffe9e86d30c22b2a8bf068a20ebb4208e"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "bytes": 61883,
+      "sha256": "c7e7a2c3a62ac7eb22e6d6e073ab34294a773d8120f6376f971d14f9501cc7a0"
+    },
+    {
+      "path": "postcss.config.mjs",
+      "bytes": 54,
+      "sha256": "cc8f514ba7fda07a2e2828670c99e34275f314b350628d8c2ab39e68e50bf9f8"
+    },
+    {
+      "path": "public/ai-worker.js",
+      "bytes": 2636,
+      "sha256": "222045c4c72a5a3731a95aba2bc3970f4fb4af11b3359e062480fb671a54ace5"
+    },
+    {
+      "path": "public/python/ai.py",
+      "bytes": 9556,
+      "sha256": "d8f5abc17aa9a94d03d32cbc3b7470ecac95e65163d16e6ae5eeacf1358a2d52"
+    },
+    {
+      "path": "public/results/SUMMARY.md",
+      "bytes": 1588,
+      "sha256": "0542a48561b63e42e4119111a29cca02ab66af28a055ff831c3eb9161b3a9ba3"
+    },
+    {
+      "path": "public/results/advanced.json",
+      "bytes": 22557,
+      "sha256": "b0f2e55de43695560840c2653b0e8bbc66e9b6860a1b5d0190bcd41bed053345"
+    },
+    {
+      "path": "public/results/charts/clustering.png",
+      "bytes": 29987,
+      "sha256": "e3856f6868aacb0dc6711f8e97e3fe23bd594a498f13e031bb8ebb86d4feeca8"
+    },
+    {
+      "path": "public/results/charts/execution_time.png",
+      "bytes": 36872,
+      "sha256": "6697658fbd3b20076320e30c862eeacc7008724e33e2edcb81bb68db6f7c283c"
+    },
+    {
+      "path": "public/results/charts/hill_climbing.png",
+      "bytes": 46880,
+      "sha256": "0f59fda0a0bb0a2a2c59c720ec1157993edbdf830e2ea2df3d7841f136642621"
+    },
+    {
+      "path": "public/results/charts/nodes_expanded.png",
+      "bytes": 33272,
+      "sha256": "363ca7c3d3ab15ef2b00396e14d8a62bdd62159ae02a9a3703b06dd03ecee059"
+    },
+    {
+      "path": "public/results/charts/path_cost.png",
+      "bytes": 34468,
+      "sha256": "3af4600e33ba87becc00ce2f8ae351b175a734354b4c2eff43deb48c35fa4dcf"
+    },
+    {
+      "path": "public/results/charts/path_length.png",
+      "bytes": 32688,
+      "sha256": "bc4902e74b55dace577e0d84e88ad5639f5c04b22c063b469e4971b95f272c09"
+    },
+    {
+      "path": "public/results/charts/peak_memory.png",
+      "bytes": 38869,
+      "sha256": "62c73c86087b8048c291563e9f286fc2eb91424f03e53108d96d6fd52e2f4083"
+    },
+    {
+      "path": "public/results/charts/scalability.png",
+      "bytes": 71387,
+      "sha256": "7ef5bf5d38a4dd51e58b5f953422246bcbd50374721714c17b5f34a8ce5da414"
+    },
+    {
+      "path": "public/results/charts/success.png",
+      "bytes": 32651,
+      "sha256": "c6d595e29d5c580ccfda62ca905bfb301bf77f366eb548eb242687bef985bddf"
+    },
+    {
+      "path": "public/results/environment.json",
+      "bytes": 360,
+      "sha256": "fda7323dc975836ef1d6659ebb32eae4d6e961df4c7029bcea990ea7380e788f"
+    },
+    {
+      "path": "public/results/pursuit.csv",
+      "bytes": 927,
+      "sha256": "af862f72c4bec6cea0958808b3263d2062e0df632ee5dbe3b6274f7840969ef4"
+    },
+    {
+      "path": "public/results/search.csv",
+      "bytes": 21288,
+      "sha256": "cc933ea94d1e50fea7a7980e51e4eff75ca6c73a5f1d0ce74af06e80a6f46e49"
+    },
+    {
+      "path": "pyproject.toml",
+      "bytes": 67,
+      "sha256": "e8c4628ed8f1f109ed9455dff39a67374c0711c7e24e6a5114517abe41fb61db"
+    },
+    {
+      "path": "python/advanced.py",
+      "bytes": 13391,
+      "sha256": "187a65e6f4f2761d0827fb8d04b2b20a35b2cfe8f233b22451c2cab0391b199f"
+    },
+    {
+      "path": "python/ml.py",
+      "bytes": 12508,
+      "sha256": "ce6388d35f713c369f401db000699273d5a092267847f844f888fd33e31eb7b6"
+    },
+    {
+      "path": "requirements-lock.txt",
+      "bytes": 367,
+      "sha256": "f511603ae648c2b30d9221a3829e378e7e423ef30f82d9adfb7bee8d08e0c28d"
+    },
+    {
+      "path": "requirements-notebook.txt",
+      "bytes": 36,
+      "sha256": "f4ca6a92fc830b2295b27b51f2877542dade7f433f0a17e44a3a3103345d9464"
+    },
+    {
+      "path": "requirements.txt",
+      "bytes": 83,
+      "sha256": "ec7deb07f1cc0733d03d894c276a53aa5db0eda4689b2ac720be2f49448bb882"
+    },
+    {
+      "path": "results/SUMMARY.md",
+      "bytes": 1588,
+      "sha256": "0542a48561b63e42e4119111a29cca02ab66af28a055ff831c3eb9161b3a9ba3"
+    },
+    {
+      "path": "results/advanced.json",
+      "bytes": 22557,
+      "sha256": "b0f2e55de43695560840c2653b0e8bbc66e9b6860a1b5d0190bcd41bed053345"
+    },
+    {
+      "path": "results/charts/clustering.png",
+      "bytes": 29987,
+      "sha256": "e3856f6868aacb0dc6711f8e97e3fe23bd594a498f13e031bb8ebb86d4feeca8"
+    },
+    {
+      "path": "results/charts/execution_time.png",
+      "bytes": 36872,
+      "sha256": "6697658fbd3b20076320e30c862eeacc7008724e33e2edcb81bb68db6f7c283c"
+    },
+    {
+      "path": "results/charts/hill_climbing.png",
+      "bytes": 46880,
+      "sha256": "0f59fda0a0bb0a2a2c59c720ec1157993edbdf830e2ea2df3d7841f136642621"
+    },
+    {
+      "path": "results/charts/nodes_expanded.png",
+      "bytes": 33272,
+      "sha256": "363ca7c3d3ab15ef2b00396e14d8a62bdd62159ae02a9a3703b06dd03ecee059"
+    },
+    {
+      "path": "results/charts/path_cost.png",
+      "bytes": 34468,
+      "sha256": "3af4600e33ba87becc00ce2f8ae351b175a734354b4c2eff43deb48c35fa4dcf"
+    },
+    {
+      "path": "results/charts/path_length.png",
+      "bytes": 32688,
+      "sha256": "bc4902e74b55dace577e0d84e88ad5639f5c04b22c063b469e4971b95f272c09"
+    },
+    {
+      "path": "results/charts/peak_memory.png",
+      "bytes": 38869,
+      "sha256": "62c73c86087b8048c291563e9f286fc2eb91424f03e53108d96d6fd52e2f4083"
+    },
+    {
+      "path": "results/charts/scalability.png",
+      "bytes": 71387,
+      "sha256": "7ef5bf5d38a4dd51e58b5f953422246bcbd50374721714c17b5f34a8ce5da414"
+    },
+    {
+      "path": "results/charts/success.png",
+      "bytes": 32651,
+      "sha256": "c6d595e29d5c580ccfda62ca905bfb301bf77f366eb548eb242687bef985bddf"
+    },
+    {
+      "path": "results/environment.json",
+      "bytes": 360,
+      "sha256": "fda7323dc975836ef1d6659ebb32eae4d6e961df4c7029bcea990ea7380e788f"
+    },
+    {
+      "path": "results/gameplay-updated.jpg",
+      "bytes": 77221,
+      "sha256": "5841c06cb8ca63c242a0b3e65da735859325903a87e5e0a0ef259679d0516fee"
+    },
+    {
+      "path": "results/live-public-victory.jpg",
+      "bytes": 65016,
+      "sha256": "d39c5bc01b349d575bfbfc86747691550ad42bf91fbc7cfac66095ebf6139ded"
+    },
+    {
+      "path": "results/menu-preview.jpg",
+      "bytes": 79428,
+      "sha256": "7c7c7ed1ec51838e2743f24e0b14ef61b4bdf8b369a432018081d752f1126597"
+    },
+    {
+      "path": "results/pursuit.csv",
+      "bytes": 927,
+      "sha256": "af862f72c4bec6cea0958808b3263d2062e0df632ee5dbe3b6274f7840969ef4"
+    },
+    {
+      "path": "results/release-1.1-gameplay.jpg",
+      "bytes": 86136,
+      "sha256": "3be3f1a43d7c732bbbd2bf1897c02602a948bd29a2e6c288f8b2b70df671fb48"
+    },
+    {
+      "path": "results/release-1.2-debrief.jpg",
+      "bytes": 61312,
+      "sha256": "caa9ab6bf7e518d6e8e8ca498df861e3bbbb377258b0d21bdb63f7909d2dd4ce"
+    },
+    {
+      "path": "results/release-1.2-gameplay.jpg",
+      "bytes": 80974,
+      "sha256": "231bbe994704db204e25252b72fc64bab0d446b7f2602213b3c9ccbefdef9ab6"
+    },
+    {
+      "path": "results/release-checks.txt",
+      "bytes": 807,
+      "sha256": "75874c0612023749ab335e80c07036462113a0dddba56e8accee7b53edfe47f4"
+    },
+    {
+      "path": "results/search.csv",
+      "bytes": 21288,
+      "sha256": "cc933ea94d1e50fea7a7980e51e4eff75ca6c73a5f1d0ce74af06e80a6f46e49"
+    },
+    {
+      "path": "scripts/check.mjs",
+      "bytes": 1276,
+      "sha256": "c2b61b72eb9163c6fffe5ae73d0881d9173e157166a6e2bb145001739263d653"
+    },
+    {
+      "path": "scripts/generate_study_guide.py",
+      "bytes": 8901,
+      "sha256": "a6154157bcb6ef45a278dec701ae9b1d244dc9dd2f4d85d249971bde92c03f77"
+    },
+    {
+      "path": "scripts/package_release.py",
+      "bytes": 2102,
+      "sha256": "ef0df74aa87bf7aa3f9f2acd33a3726223c951fc368dcb913700f39ebbd7511b"
+    },
+    {
+      "path": "scripts/serve.mjs",
+      "bytes": 3508,
+      "sha256": "14e0c6d65522e4517f0a19f2a91da1c107764842f998ebaa3b6475b2130ba5e9"
+    },
+    {
+      "path": "tests/ai-worker.test.mjs",
+      "bytes": 5188,
+      "sha256": "1f4f7f50d3b479c0c2c9a9fdcd18f7c827d8c0f2ae55af65d0a841362dc11e02"
+    },
+    {
+      "path": "tests/audio.test.mjs",
+      "bytes": 13035,
+      "sha256": "c3e0eb249b4ac152c96d06c606303f1f80e0b0a2bfc49fa5dadf81b602cfa227"
+    },
+    {
+      "path": "tests/gameplay.test.mjs",
+      "bytes": 8165,
+      "sha256": "dc6c89c9b2563fbea49be6b792ccf5280270bf2580c07cc3325dc40cc93e855c"
+    },
+    {
+      "path": "tests/navigation.test.mjs",
+      "bytes": 1133,
+      "sha256": "4675639922dcb02163f82633bd4012cbd401bbf34be20ffc23d5b5bf18c90ad3"
+    },
+    {
+      "path": "tests/persistence.test.mjs",
+      "bytes": 1593,
+      "sha256": "0de0fbf2352c909786a60ca2b2b6e01fbbba8bc2999b36a38ecbf40388e68064"
+    },
+    {
+      "path": "tests/rewards.test.mjs",
+      "bytes": 7732,
+      "sha256": "4e9f809eeca5a2b459dc1ce95adbdd351437b624366320e94b89b0b9f437df97"
+    },
+    {
+      "path": "tests/server.test.mjs",
+      "bytes": 1900,
+      "sha256": "401b92520388be96b9f51db269004a6bdbf6c611ee9d5d03cf414c2c55b85511"
+    },
+    {
+      "path": "tests/test_extensions.py",
+      "bytes": 7397,
+      "sha256": "9f3821f56a996d9dd6df737d9fbb7a7864b89c2d29cfc12addc48efa6c552a17"
+    },
+    {
+      "path": "tests/test_search.py",
+      "bytes": 5725,
+      "sha256": "fbd18e5303242aed89f9c59a68c777ca884c9753d18e1a44424df40260345143"
+    },
+    {
+      "path": "tsconfig.json",
+      "bytes": 798,
+      "sha256": "32f044115a52f46b931dfed9f4e16be6aa91a80e46a1f7d07c8651cf903def35"
+    }
+  ]
+}
