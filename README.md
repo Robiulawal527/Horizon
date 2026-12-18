@@ -1,61 +1,300 @@
-# DEADZONE 3D AI
-### Intelligent Zombie Survival
-United International University · CSE 3812 · Fall 2026 · Section M  
-Instructor: Md. Tamim Iqbal · Type A — Algorithm-Based Project
+# DEADZONE 3D AI — Complete README (A–Z Guide)
 
-A browser-first low-poly zombie survival game and classical AI laboratory. The web architecture supersedes the original desktop/Ursina brief. No Python installation is needed to play. Python is downloaded into a dedicated Pyodide worker on first search (network required).
+**Intelligent Zombie Survival** \
+United International University · CSE 3812 · Fall 2026 · Section M \
+Instructor: Md. Tamim Iqbal · Type A — Algorithm-Based Project \
+**Release:** 1.2.0 · **License:** MIT (see `LICENSE`) · **Language:** TypeScript / React / Three.js + Python 3
 
-**Start here:** [simple local setup and code guide](SETUP.md). The [public project page](https://deadzone-project-media.magicalferry64.chatgpt.site/) contains the report, viva guide, presentation, video and source download.
+A browser-first low-poly zombie survival game and classical AI laboratory. The web architecture supersedes the original desktop/Ursina brief. No Python installation is needed to play: a dedicated Web Worker downloads Python on first search and runs the shared `public/python/ai.py` through Pyodide. Native Python modules are separate laboratory extensions, not part of playable gameplay.
 
-## Run the website
-Requires Node 22.18+ (Node 24 LTS recommended) and pnpm 10+. Verified dependency resolutions are in `pnpm-lock.yaml`.
+> **বাংলা দ্রুত শুরু (Quick start in Bengali)**
+> 1. আগে পুরো **source ZIP** extract করে `package.json`-এর পাশে `app/`, `components/`, `lib/`, `public/`, `scripts/` রাখুন (এই ফোল্ডারে এখন শুধু root ফাইল আছে)।
+> 2. Node 24 LTS + pnpm 10.33.0 ইনস্টল করুন → `pnpm install --frozen-lockfile` → `pnpm dev` → `http://localhost:3000`।
+> 3. **Quick play** →briefing-এ "Python AI ready" অপেক্ষা → **Start mission**।
+> 4. WASD = চলা, Shift = দৌড়, Space = লাফ, drag/arrow = aims, click/F = গুলি, R = reload, E = crate/extraction, Esc/P = pause।
+> 5. ৩টি crate + ৩টি wave শেষ করে cyan extraction-এ E চাপলে জয়। বিস্তারিত নিচে §4–§6।
 
-```sh
-pnpm install --frozen-lockfile
-pnpm dev
-# open http://localhost:3000
-pnpm check
-pnpm build
-pnpm test:server
-pnpm start
-# static site is generated in out/
-python3 -m http.server 8000 --directory out
+---
+
+## 0. Read this first — state of this extraction
+
+**This is critical before you try any command.** This folder currently contains only 15 root files:
+
+`AGENTS.md`, `LICENSE`, `README.md`, `SETUP.md`, `SOURCE_MANIFEST.json`, `next-env.d.ts`, `next.config.ts`, `package.json`, `pnpm-lock.yaml`, `postcss.config.mjs`, `pyproject.toml`, `requirements-lock.txt`, `requirements-notebook.txt`, `requirements.txt`, `tsconfig.json`.
+
+There is **no** `app/`, `components/`, `lib/`, `public/`, `python/`, `benchmarks/`, `notebooks/`, `tests/`, `scripts/`, `docs/`, `results/`, `.venv/`, `node_modules/` or `.git/` here. `SOURCE_MANIFEST.json` lists ~100 files with SHA-256 hashes — those are the files the complete distribution should contain. Until you restore them (from the source ZIP linked in §12), `pnpm dev`, `pnpm build` and `pytest` cannot run.
+
+Environment observed while writing this guide (2026-12-18): Node `v26.13.0` (satisfies `>=22.18.0`, but 24 LTS is the recommended target), **pnpm not installed**, Python `3.14.7` (docs were verified with 3.13.3; the native lockset needs 3.12+).
+
+**Legend used in the file tables below:** ✅ = present in this extraction · 📦 = listed in `SOURCE_MANIFEST.json` but missing here. Missing files are described from the documentation and their documented role — no implementation content has been invented.
+
+---
+
+## 1. What the project is
+
+- **Game:** 3D arena survival. Collect three supply crates, clear three zombie waves, then reach the cyan extraction pad and press E. Browser needs WebGL2, keyboard and mouse.
+- **AI lab:** Manual BFS, DFS, UCS, Greedy and A* over a four-cardinal-neighbour grid. Cell entry costs: `0` blocked, `1` road, `2` grass, `4` debris, `6` hazard. A* scales Manhattan by the minimum positive cell cost and discards stale queue entries. BFS minimizes steps; UCS and A* minimize cost; DFS/Greedy give no optimality guarantee. `SearchResult` carries path, edge count, actual cost, expansions, time, optional memory, success, expansion order and terminal frontier. **No ready-made pathfinding library is used.**
+- **Two runtimes, one AI source:** the browser worker and native tests both load `public/python/ai.py`. Browser Python is pinned Pyodide 0.27.7 from jsDelivr; native scientific libraries are never downloaded during ordinary browser play.
+- **Honest scope:** advanced native modules (runtime clustering, CSP obstacle generation, dynamic barricades, ML import/prediction, multi-map setup) are lab extensions with integration still future work. The project does not claim every original stretch requirement is complete.
+
+---
+
+## 2. Architecture
+
+### 2.1 System map
+
+```mermaid
+flowchart TD
+    P[Player: keyboard + mouse] --> APP[components/App.tsx<br/>menu · setup · briefing · debrief]
+    APP --> GC[components/game/GameController.tsx<br/>input · camera · AI coordination]
+    GC --> SIM[lib/simulation.ts<br/>movement · combat · waves · extraction · rewards]
+    SIM --> WORLD[lib/world.ts<br/>grid · terrain cost · collision]
+    GC --> VIEW[components/World.tsx<br/>react-three-fiber → three.js → WebGL2]
+    GC --> FX[components/game/CombatEffects.tsx]
+    APP --> HUD[components/PlayHUD.tsx<br/>components/ui/*]
+    APP --> STORE[lib/store.ts<br/>zustand state]
+    APP --> AUDIO[lib/audio.ts + AudioDirector.tsx<br/>procedural Web Audio]
+    APP --> PERS[lib/persistence.ts<br/>opt-in local analytics]
+    GC --> AI[lib/ai.ts<br/>worker client]
+    AI --> WORKER[public/ai-worker.js<br/>Pyodide bootstrap + request/response]
+    WORKER --> PY[public/python/ai.py<br/>BFS · DFS · UCS · Greedy · A*]
 ```
 
-Use desktop Chrome/Edge/Firefox with WebGL2, keyboard and mouse. Safari support needs manual validation. Menus and arena adapt to small screens; touch gameplay is not implemented. macOS Apple Silicon is the development platform; Windows uses the same commands (activate the Python venv with `.venv\Scripts\activate`).
+### 2.2 How it runs, step by step
 
-## Play
-Choose **Quick play**, or use **Mission setup** to change difficulty, enemy count and search algorithm. In the briefing, wait for Python AI to be ready, then press **Start mission**. The briefing freezes gameplay so you can read the controls and Python can initialize.
+1. **Static page loads** from `out/` (production) or the dev server. `app/layout.tsx` + `app/page.tsx` mount `components/App.tsx`.
+2. **Menu / mission setup:** choose Quick play, or set difficulty, enemy count and search algorithm; aim sensitivity and audio mix are adjustable here.
+3. **Briefing freezes gameplay.** This gives time to read controls and lets the worker initialize: `public/ai-worker.js` fetches pinned Pyodide 0.27.7 from `https://cdn.jsdelivr.net/pyodide/v0.27.7/full/`, imports `public/python/ai.py` and reports readiness. **Internet is required on first search.** A real user gesture (Start/Resume or a sound control) unlocks browser audio.
+4. **Start mission** begins the game loop. `GameController` reads input, drives `simulation.ts`, asks `lib/ai.ts` for player/zombie paths, and renders through `World.tsx`. The camera and firing ray share the same aim, so the crosshair is authoritative.
+5. **Outcome:** victory or failure → debrief with actual score breakdown, accuracy, headshots, best streak, medals and rank. Audio denial or missing Web Audio never blocks gameplay.
 
-- **WASD**: move; **Shift**: sprint; **Space**: jump.
-- **Drag on the game canvas** or **arrow keys**: aim. Optional **Enable free mouse look** captures the cursor in supported browsers. Capture is never required.
-- **Left-click** or **hold F**: shoot the equipped rifle. Two body hits or one headshot kill a zombie. Walls block bullets. Hit markers, tracers and enemy health bars confirm shots.
-- **R**: reload the 18-round magazine (1.25 seconds; unlimited spare magazines).
-- **E** or the on-screen prompt: collect a nearby crate or board extraction.
-- **Escape / P / Pause**: pause; switching tabs pauses automatically.
+### 2.3 Why `ai.py` is renderer-independent
 
-Movement eases into and out of walking/sprinting, and diagonal movement is normalized. Aim sensitivity is adjustable in setup and briefing/pause. The camera and firing ray use the same aim, so the crosshair remains authoritative. If sprint is exhausted while Shift stays held, walking restores a quarter stamina bar before sprint resumes.
+`public/python/ai.py` contains pure grid search with no Three.js, DOM or React imports. The worker only sends a grid/request and receives a `SearchResult`; native tests call the same functions directly. This is a project rule (see `AGENTS.md`): never silently replace the Python search with JavaScript.
 
-Collect three marked supply crates (+25 health each), defeat three waves, and reach the cyan extraction pad in the far corner. Press E there to win. Clearing a wave immediately refills the magazine and restores 15 health, once per wave. Elimination restores 4 health. Default Normal starts with 3 enemies and progresses to 4 then 5. The mini-map marks you in white, hostiles in red, uncollected crates in green, and extraction in cyan. Logging remains optional and local. Mobile movement controls are not implemented; use a desktop keyboard/mouse.
+### 2.4 Build and deployment flow
 
-## Sound and earned rewards — release 1.2
+`next.config.ts` sets `output: 'export'` and `images: { unoptimized: true }`. So `pnpm build` produces a static site in `out/`. `pnpm start` runs `node scripts/serve.mjs` to serve `out/` — **`next start` is not the correct command**. On Vercel: import the repo, framework Next.js, `pnpm install --frozen-lockfile`, `pnpm build`, output `out`. No environment variables or paid services. Serve over HTTPS (localhost allowed); a restrictive CSP must allow the jsDelivr origin, Web Workers and WebAssembly.
 
-Original procedural Web Audio supplies rifle/impact, reload, footsteps, nearby-enemy, low-health, supply, streak and wave cues, plus scene music and a victory fanfare. **Master volume** controls the complete mix; **Music & atmosphere** can be set to zero while combat cues remain audible. Both sliders and master mute are available in setup and the briefing/pause **Audio mix** controls. Start/Resume and sound controls unlock browser audio through a real user gesture. Audio denial or unsupported Web Audio never blocks gameplay; no sound downloads or microphone access are required.
+---
 
-Eliminations earn 100 points, or 150 for a headshot. Chain eliminations within six seconds for a streak capped at ×5, adding 25/50/75/100 points on successive kills; taking damage or letting the timer expire resets the current streak. Supplies earn 150 points each. Wave clears earn 300/400/500 points, and extraction earns 1,000 plus an actual accuracy/remaining-health/time bonus capped at 900. Each award is applied once by the game rules.
+## 3. File-by-file map
 
-The HUD shows earned points and streak time, announces wave clears, and directs you to extraction. The final debrief presents the actual score breakdown, accuracy, headshot eliminations, best streak and earned medals. Victory ranks reward clean play: S requires no damage and at least 70% accuracy; A requires at least 50% accuracy and at most 60 damage; other victories receive B. Failed runs receive C and a practical replay challenge. Animations respect reduced-motion preferences.
+### 3.1 Root configuration (all ✅ present here)
 
-Run `pnpm test:rewards` for reward, rank, movement-easing and sprint-recovery rules, and `pnpm test:audio` for audio lifecycle/mix tests. Audio tests use a fake browser audio context; they do not establish speaker audibility or subjective listening quality. See [release 1.2 evidence and remaining checks](docs/RELEASE_1_2.md) and [sound architecture](docs/SOUND_AND_GAME_FEEL.md).
+| File | Role |
+|---|---|
+| `package.json` | Name/version, scripts (`dev`, `build`, `start`, `typecheck`, `check`, `test:*`, `study`), dependencies (Next 16, React 19, three 0.180, R3F 9, drei 10, zustand 5, recharts 3), devDependencies (TS 5.9, Tailwind 4, types), `engines.node >=22.18.0`, `packageManager pnpm@10.33.0`. |
+| `pnpm-lock.yaml` | Verified dependency resolutions (lockfile v9). Always install with `--frozen-lockfile`. |
+| `next.config.ts` | `output: 'export'`, unoptimized images. |
+| `tsconfig.json` | Strict TS, ES2020 target, bundler resolution, `@/*` path alias, `noUnusedLocals`/`noUnusedParameters`, includes `.next/types`. |
+| `next-env.d.ts` | Next-generated references; imports `.next/types/routes.d.ts` and `root-params.d.ts`. Do not edit. |
+| `postcss.config.mjs` | Enables `@tailwindcss/postcss`. |
+| `pyproject.toml` | pytest config: `pythonpath = ["."]`, `testpaths = ["tests"]`. |
+| `requirements.txt` | Loose native ranges: numpy, pandas, scikit-learn, matplotlib, pytest. |
+| `requirements-lock.txt` | Exact tested native versions (Python 3.13.3); requires Python 3.12+. |
+| `requirements-notebook.txt` | `-r requirements.txt` plus `jupyter>=1.1,<2`. |
+| `AGENTS.md` | Project rules for assistants (see §10). |
+| `README.md` | This guide. |
+| `SETUP.md` | Shorter original setup/verification notes. |
+| `SOURCE_MANIFEST.json` | File list, byte counts, SHA-256 hashes, version and distribution provenance. |
+| `LICENSE` | MIT, © 2026 Robiul Awal. |
 
-Run `pnpm test:gameplay` for combat, reload, occlusion, waves and the complete default mission driver. It uses the actual Python A* source for player and zombie paths and requires native Python for this test only. `pnpm test:navigation` checks coordinate conversion, authored spawn cells and radius collision.
+### 3.2 Next.js entry (📦 all missing here)
 
-## Native Python lab
-Python 3.13 is recommended; development uses 3.13.3. The exact native lockset requires Python 3.12 or newer. This environment is separate from pinned browser Pyodide 0.27.7. Scientific libraries are never downloaded during ordinary browser gameplay.
+| File | Role |
+|---|---|
+| `app/layout.tsx` | Root HTML shell / metadata. |
+| `app/page.tsx` | Mounts the game UI. |
+| `app/globals.css` | Global styling (largest CSS file in the manifest). |
+| `app/error.tsx` | Route error boundary. |
+
+### 3.3 UI and game components (📦 all missing here)
+
+| File | Role |
+|---|---|
+| `components/App.tsx` | Top-level menus, mission setup, briefing, HUD/debrief orchestration. |
+| `components/World.tsx` | Three.js arena, terrain, lighting, camera, rendering. |
+| `components/PlayHUD.tsx` | HUD: health, ammo, score, streak, mini-map, prompts, wave announcements. |
+| `components/game/GameController.tsx` | Input handling, camera aim, AI coordination, game loop driver. |
+| `components/game/CombatEffects.tsx` | Tracers, hit markers and other shot feedback. |
+| `components/game/AudioDirector.tsx` | Maps game events to procedural sound cues and mix. |
+| `components/game/GraphicsFallback.tsx` | WebGL / graphics fallback messaging. |
+| `components/ui/AlgorithmArena.tsx` | Algorithm comparison/visualization UI. |
+| `components/ui/PerformanceDashboard.tsx` | Charts/dashboard (recharts). |
+| `components/ui/shared.ts` | Shared UI helpers/types. |
+
+### 3.4 Core library (📦 all missing here)
+
+| File | Role |
+|---|---|
+| `lib/simulation.ts` | Movement easing/normalization, sprint/stamina, combat, reload, occlusion, waves, extraction, scoring, ranks. Largest TS logic file. |
+| `lib/world.ts` | Shared grid, terrain costs, coordinate conversion, radius collision. |
+| `lib/ai.ts` | Browser-side worker client: Python init, requests, results, recovery. |
+| `lib/audio.ts` | Procedural Web Audio synthesis, master/music mix, lifecycle. |
+| `lib/store.ts` | zustand state store. |
+| `lib/persistence.ts` | Opt-in, browser-local gameplay snapshots, export/delete. |
+
+### 3.5 Public assets (📦 all missing here)
+
+| File | Role |
+|---|---|
+| `public/python/ai.py` | ⭐ Single shared AI source: manual BFS/DFS/UCS/Greedy/A*, `SearchResult`, grid costs. Used by worker **and** native tests. |
+| `public/ai-worker.js` | Web Worker: loads Pyodide 0.27.7 from jsDelivr, imports `ai.py`, handles path requests. |
+| `public/results/*` | Published copies of the native benchmark result files (see §3.9). |
+
+### 3.6 Native lab (📦 all missing here)
+
+| Folder / file | Role |
+|---|---|
+| `python/advanced.py` | Hill climbing, CSP placement, both K-Means implementations, coordination — lab only. |
+| `python/ml.py` | Five supervised pipelines with grouped splitting; run on genuinely exported completed sessions only. |
+| `benchmarks/benchmark_runner.py` | Recorded-style native search experiment. |
+| `benchmarks/dynamic_pursuit.py` | Pursuit simulation. |
+| `benchmarks/advanced_analysis.py` | advanced-lab analysis. |
+| `benchmarks/moving_ai_parser.py` | Parser for moving-AI data. |
+| `benchmarks/generate_charts.py` | Regenerates charts (matplotlib; set `MPLCONFIGDIR`). |
+| `notebooks/*.ipynb` | `clustering_analysis`, `ml_analysis`, `search_analysis`. |
+
+### 3.7 Tests and scripts (📦 all missing here)
+
+| File | Role / command |
+|---|---|
+| `tests/test_search.py`, `tests/test_extensions.py` | Native pytest suites (`python -m pytest -q`). |
+| `tests/navigation.test.mjs` | Coordinate conversion, authored spawn cells, radius collision (`pnpm test:navigation`). |
+| `tests/gameplay.test.mjs` | Combat, reload, occlusion, waves and the full default mission driver; uses the real Python A* source and native Python (`pnpm test:gameplay`). |
+| `tests/ai-worker.test.mjs` | Worker bootstrap/recovery (`pnpm test:worker`). |
+| `tests/persistence.test.mjs` | Consent/storage behavior (`pnpm test:storage`). |
+| `tests/rewards.test.mjs` | Rewards, ranks, movement easing, sprint recovery (`pnpm test:rewards`). |
+| `tests/audio.test.mjs` | Audio lifecycle/mix with a fake browser audio context (`pnpm test:audio`). Tests do **not** prove speaker audibility. |
+| `tests/server.test.mjs` | Validates built HTTP assets and boundaries (`pnpm test:server`). |
+| `scripts/check.mjs` | Runs the aggregate `pnpm check`. |
+| `scripts/serve.mjs` | Node static server for `out/` (used by `pnpm start`). |
+| `scripts/generate_study_guide.py` | Regenerates annotated study copies (`pnpm study`). |
+| `scripts/package_release.py` | Release packaging / manifest support. |
+
+### 3.8 Docs (📦 all missing here)
+
+`docs/ALGORITHMS.md`, `ARCHITECTURE.md`, `COURSE_ALIGNMENT.md`, `DATASET.md`, `EVALUATION.md`, `IMPLEMENTATION_PLAN.md`, `IMPLEMENTATION_SUMMARY.md`, `LAUNCH_READINESS.md`, `LITERATURE_REVIEW.md`, `PROJECT_PROPOSAL.md`, `RELEASE_1_2.md`, `REPORT_DRAFT.md`, `SOUND_AND_GAME_FEEL.md`, `TEAM_CONTRIBUTIONS.md`, `VIVA_PREPARATION.md` (viva guide), and `docs/code-walkthrough/` (every-line annotated study copies — study artifacts, **not** replacement runnable files).
+
+### 3.9 Results / evidence (📦 all missing here)
+
+`results/SUMMARY.md`, `search.csv`, `pursuit.csv`, `advanced.json`, `environment.json`, `release-checks.txt`, charts (`clustering`, `execution_time`, `hill_climbing`, `nodes_expanded`, `path_cost`, `path_length`, `peak_memory`, `scalability`, `success`), and screenshots (`gameplay-updated`, `live-public-victory`, `menu-preview`, `release-1.1-gameplay`, `release-1.2-debrief`, `release-1.2-gameplay`). `public/results/` mirrors the measured files. These are native benchmark evidence — **not player training records**. Current measured results live in `results/`; no invented tables are supplied.
+
+### 3.10 Hidden / CI files (📦 all missing here)
+
+`.nvmrc` (records verified Node version), `.gitignore` (excludes credentials, gameplay logs, venv, build output), `.github/workflows/quality.yml` (CI quality workflow).
+
+---
+
+## 4. Run it — macOS
+
+```sh
+# 1. Tools (Node 24 LTS recommended; >=22.18.0 required)
+npm install --global pnpm@10.33.0
+node --version
+pnpm --version
+
+# 2. From the extracted folder — the one that CONTAINS package.json
+pnpm install --frozen-lockfile
+pnpm dev                      # http://localhost:3000 ; keep terminal open, Ctrl+C to stop
+
+# 3. Production release
+pnpm typecheck                # generates Next route types, then tsc --noEmit
+pnpm build                    # static export → out/
+pnpm test:server
+pnpm start                    # serves out/ via scripts/serve.mjs (NOT next start)
+
+# 4. Optional native lab
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-lock.txt
+python -m pytest -q
+PYTHON="$PWD/.venv/bin/python" pnpm check   # explicit interpreter; works without activation too:
+.venv/bin/python -m pytest -q
+```
+
+Development platform is macOS on Apple Silicon. Windows uses the same pnpm commands with the Python differences below.
+
+## 5. Run it — Windows (Command Prompt)
+
+```bat
+npm install --global pnpm@10.33.0
+node --version
+pnpm --version
+
+cd path\to\extracted\DEADZONE-3D-AI
+pnpm install --frozen-lockfile
+pnpm dev
+
+py -3.13 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+.venv\Scripts\python.exe -m pytest -q
+set "PYTHON=%CD%\.venv\Scripts\python.exe"
+pnpm check
+```
+
+`pnpm check` includes TypeScript, navigation, the real-Python A* mission, worker, storage, rewards and audio. Python is needed for that mission test even though ordinary browser play needs no native Python. The mission test picks `python` on Windows and `python3` elsewhere unless `PYTHON` is set. If port 3000 is busy: `pnpm dev --port 3001` and open `http://localhost:3001`. Virtual environments and `node_modules` are local — never copy them between machines.
+
+---
+
+## 6. How to play
+
+**Start:** Quick play, or Mission setup (difficulty, enemy count, search algorithm, aim sensitivity, audio mix). In the briefing, wait for Python AI to be ready, then press Start mission. The briefing freezes gameplay while you read and Python initializes.
+
+| Input | Action |
+|---|---|
+| **WASD** | Move; diagonal movement is normalized; movement eases in/out of walking/sprinting. |
+| **Shift** | Sprint; stamina exhaustion forces a quarter-bar walk recovery before sprint resumes while held. |
+| **Space** | Jump. |
+| **Drag on canvas** / **arrow keys** | Aim. Optional free mouse look captures the cursor where supported; capture is never required. |
+| **Left-click** / **hold F** | Shoot. Two body hits or one headshot kills a zombie; walls block bullets. Hit markers, tracers and health bars confirm shots. |
+| **R** | Reload 18-round magazine (1.25 s, unlimited spare magazines). |
+| **E** / on-screen prompt | Collect a nearby crate or board extraction. |
+| **Esc / P / Pause** | Pause; switching tabs pauses automatically. |
+
+**Mission:** collect three marked supply crates (+25 health each), defeat three waves, reach the cyan extraction pad in the far corner and press E. Clearing a wave refills the magazine and restores 15 health, once per wave. Elimination restores 4 health. Default Normal starts with 3 enemies, then 4, then 5. Mini-map: white = you, red = hostiles, green = uncollected crates, cyan = extraction.
+
+**Sound and rewards (release 1.2):** procedural Web Audio (rifle/impact, reload, footsteps, nearby-enemy, low-health, supply, streak, wave, music, victory fanfare). *Master volume* controls the whole mix; *Music & atmosphere* can go to zero while combat cues stay audible. Both sliders and mute are in setup and briefing/pause **Audio mix**. Audio denial or unsupported Web Audio never blocks gameplay; no downloads or microphone.
+
+**Scoring:** elimination 100 (headshot 150); chain kills within six seconds for a streak capped at ×5 adding 25/50/75/100 points; damage or timeout resets the streak; supply 150; wave clear 300/400/500; extraction 1,000 plus an actual accuracy/health/time bonus capped at 900. Each award is applied once by game rules.
+
+**Ranks:** S = no damage and ≥70% accuracy; A = ≥50% accuracy and ≤60 damage; other victories B; failed runs C with a practical replay challenge. Reduced-motion preferences are respected.
+
+**Limits:** desktop Chrome/Edge/Firefox with WebGL2; Chrome locally checked. Safari needs manual validation. Small screens adapt menus/HUD but **touch gameplay is not implemented**. Logging is optional and local.
+
+---
+
+## 7. Verification — what each command proves
+
+| Command | Covers |
+|---|---|
+| `pnpm typecheck` | Route type generation + strict TypeScript. |
+| `pnpm test:navigation` | Coordinate conversion, spawn cells, radius collision. |
+| `pnpm test:gameplay` | Combat, reload, occlusion, waves, complete default mission — **actual Python A***, native Python required. |
+| `pnpm test:worker` | Worker initialization/recovery. |
+| `pnpm test:storage` | Consent and local storage behavior. |
+| `pnpm test:rewards` | Reward/rank/movement-easing/sprint-recovery rules. |
+| `pnpm test:audio` | Audio lifecycle and mix with a fake audio context (not audibility). |
+| `pnpm check` | Aggregate run of strict TS + navigation + real-Python mission + worker + storage + rewards + audio. |
+| `pnpm build` → `pnpm test:server` | Static export `out/` and HTTP asset/boundary validation. |
+| `python -m pytest -q` | Native Python search and extension suites. |
+| `python -m benchmarks.benchmark_runner` | Recorded-style native search experiment. |
+| `MPLCONFIGDIR=/tmp/deadzone-matplotlib python -m benchmarks.generate_charts` | Regenerate charts. |
+| `python -m benchmarks.dynamic_pursuit` / `...advanced_analysis` | Pursuit / advanced analyses. |
+| `pnpm study` | Regenerate annotated every-line study copies from exact source. |
+
+**Note:** none of these were run while writing this guide, because the runnable source and dependencies are absent from this extraction. No results are claimed here.
+
+---
+
+## 8. Native Python lab (separate from gameplay)
+
+Python 3.13 recommended (development used 3.13.3); exact lockset needs 3.12+. This environment is separate from pinned browser Pyodide 0.27.7. Scientific libraries are never downloaded during ordinary browser gameplay.
 
 ```sh
 python3 -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 python -m pip install -r requirements.txt
 python -m pytest -q
 python -m benchmarks.benchmark_runner
@@ -64,37 +303,62 @@ python -m benchmarks.dynamic_pursuit
 MPLCONFIGDIR=/tmp/deadzone-matplotlib python -m benchmarks.advanced_analysis
 python -m pip install -r requirements-notebook.txt
 python -m jupyter notebook notebooks/
-# After collecting genuine completed sessions:
+# Only AFTER collecting genuine completed sessions:
 python -m python.ml path/to/exported-gameplay.json
 ```
 
-Exact tested native versions are recorded in `requirements-lock.txt` when installation completes. `public/python/ai.py` is the single source used by native tests and the browser worker. No ready-made pathfinding algorithms are used. Navigation uses four cardinal neighbours; cell values are entry costs (0 blocked; 1 road; 2 grass; 4 debris; 6 hazard). A* scales Manhattan by minimum positive grid cost and discards stale queue entries. BFS minimizes steps; UCS and A* minimize cost; DFS/Greedy have no optimality guarantee. SearchResult carries path, edge count, actual cost, expansions, time, optional memory, success, expansion order and terminal frontier.
+There is **no** fitted live difficulty model, invented gameplay dataset or claimed supervised accuracy. `python/advanced.py` capabilities (clustering, CSP, hill climbing, coordination) remain lab extensions; runtime integration is future work.
 
-## Deploy to Vercel
-No environment variables or paid services are required. Import this repository into Vercel, choose Next.js, use `pnpm install --frozen-lockfile` and `pnpm build`. Static output is `out`. Alternatively run the official Vercel CLI in an authenticated account and deploy with `vercel --prod`. No credentials are included here. Pyodide loads from `https://cdn.jsdelivr.net/pyodide/v0.27.7/full/`; restrictive CSP must allow that origin, worker execution and WebAssembly. Serve over HTTPS (localhost is allowed). Optional Supabase/online leaderboard is not implemented.
+---
 
-## Research ethics and status
-Gameplay logging is opt-in and browser-local. Snapshots are collected every five seconds and labeled only when the session completes. Export/delete through Analytics. Unfinished sessions must be excluded from supervised training. Data are not sent to a server. No fabricated gameplay data, training results or individual commit histories are supplied.
+## 9. Deploy
 
-Core source: `components/World.tsx`, `components/App.tsx`, `lib/`, `public/ai-worker.js`, `public/python/ai.py`.
-Native extensions: `python/advanced.py` (hill climbing, CSP placement, both K-Means implementations and coordination), `python/ml.py` (five pipelines and grouped splitting), `benchmarks/` (search, pursuit, parsing, charts).
+No environment variables or paid services. Import into Vercel → Next.js → `pnpm install --frozen-lockfile` → `pnpm build` → static output `out`. Or `vercel --prod` in an authenticated CLI. No credentials are included in the repo. Pyodide loads from `https://cdn.jsdelivr.net/pyodide/v0.27.7/full/`; restrictive CSP must allow that origin, worker execution and WebAssembly. Serve over HTTPS. Optional Supabase/online leaderboard is **not** implemented.
 
-Advanced native modules are separate from gameplay: runtime clustering, CSP obstacle generation, dynamic barricade controls, ML model import/prediction and multi-map setup remain future integration. See `docs/IMPLEMENTATION_SUMMARY.md` for verification and limitations. The project does not claim every original stretch requirement is complete.
+## 10. Project rules, ethics and authorship
 
-## Team
-- Robiul Awal — 0112320108
-- Sumaiya Akter — 0112230065
-- Radowana Islam — 0112330205
-- Sadman Sakib — 0112330403
+From `AGENTS.md`: keep `public/python/ai.py` renderer-independent and shared by worker/native tests; never fabricate measurements, training data, student authorship or completed validations; run `pnpm typecheck`, `pnpm build` and Python `pytest` after relevant changes; do not silently replace Python search with JavaScript; document extension limitations separately from the playable core; avoid committing credentials, gameplay logs, venvs or build output.
 
-Suggested module responsibilities and honest authorship requirements: `docs/TEAM_CONTRIBUTIONS.md`.
-Final report, viva questions, presentation and explanation video: [public project resources](https://deadzone-project-media.magicalferry64.chatgpt.site/).
+Gameplay logging is opt-in and browser-local. Snapshots are collected every five seconds and labeled only when a session completes. Export/delete via Analytics. Unfinished sessions must be excluded from supervised training. Data are not sent to a server. Explain genuine assistant-assisted work honestly — see `docs/TEAM_CONTRIBUTIONS.md`; explain individual contributions during viva.
 
-## Release quality and viva study
-Use Node 22.18+ (Node 24 LTS recommended). `pnpm check` runs strict TypeScript, navigation, full real-Python mission, worker recovery, consent-storage, reward and audio checks. `pnpm build` creates the static release; `pnpm test:server` validates its HTTP assets and boundaries; `pnpm start` serves it without needing Python. This static export does not use `next start`.
+**Team:** Robiul Awal — 0112320108 · Sumaiya Akter — 0112230065 · Radowana Islam — 0112330205 · Sadman Sakib — 0112330403.
 
-`pnpm typecheck` generates Next route types before checking TypeScript, so a fresh source extraction does not need pre-existing `.next` files. The mission test selects `python` on Windows or `python3` elsewhere; set `PYTHON` to an interpreter path when needed. See `SETUP.md` for commands that do not require virtual-environment activation.
+## 11. A–Z troubleshooting index
 
-Read [the viva guide](docs/VIVA_PREPARATION.md), [architecture](docs/ARCHITECTURE.md), [every-line study copies](docs/code-walkthrough/README.md), [release 1.2 evidence](docs/RELEASE_1_2.md) and [historical release 1.1 launch readiness](docs/LAUNCH_READINESS.md). The annotated copies are study artifacts, not replacement runnable files. `pnpm study` regenerates them from exact source. Core logic also contains direct comments. Explain genuine assistant-assisted work honestly, then demonstrate your own understanding and modifications.
+| # | Symptom | What to do |
+|---|---|---|
+| A | **Audio** denied / unsupported | Gameplay still works; unlock with Start/Resume or a sound control; check master/music sliders. |
+| B | **Browser** support | Desktop Chrome/Edge/Firefox with WebGL2; Safari manual validation; no touch gameplay. |
+| C | **CSP** blocks Pyodide | Allow jsDelivr origin, Web Workers and WebAssembly; serve over HTTPS. |
+| D | **Dev server** won't start | Check Node ≥22.18 and that you are in the folder with `package.json` and `app/`. |
+| E | **Extraction** not working | Collect all three crates and clear three waves first, then press E on the cyan pad. |
+| F | **Free mouse look** | Optional; drag or arrow keys always work; capture is never required. |
+| G | **Graphics/WebGL** message | Enable hardware acceleration or use a supported desktop browser. |
+| H | **Hardware platform** | macOS Apple Silicon is the dev platform; Windows/Linux commands are documented but not locally verified. |
+| I | **Install / disk space** | If "no space left", free space and repeat; installs are local, not copied. |
+| J | **jsDelivr** unreachable | Internet needed on first Python startup; retry from the briefing. |
+| K | **Keyboard** aim | Arrow keys as drag alternative; crosshair matches firing ray. |
+| L | **Logging** | Opt-in, local only; export/delete in Analytics; exclude unfinished sessions. |
+| M | **Mission setup** | Change difficulty, enemy count and algorithm before the briefing. |
+| N | **Node** version | Use 24 LTS; `>=22.18.0` required. |
+| O | **Offline play** | Game itself needs no Python install, but first Pyodide download needs internet. |
+| P | **Port 3000** busy | Stop the other server or `pnpm dev --port 3001`. |
+| Q | **Quality check** | `pnpm check` covers TS + navigation + real Python mission + worker + storage + rewards + audio. |
+| R | **Reload** | R; 1.25 s; unlimited spare magazines; wave clear auto-refills once. |
+| S | **Sprint** exhaustion | Walking restores a quarter stamina bar before sprint resumes. |
+| T | **TypeScript** errors | Run `pnpm typecheck` (it generates route types on a fresh checkout). |
+| U | **Unfinished sessions** | Must be excluded from training; never fabricate gameplay data. |
+| V | **Venv** | Recreate on the target machine; Windows uses `.venv\Scripts\...`. |
+| W | **Windows Python** | `py -3.13`, `set "PYTHON=..."`, use `python` in the mission test. |
+| X | **eXport build** | `pnpm build` → `out/`; `pnpm start` serves it — `next start` is wrong. |
+| Y | **Your first run** | Restore the full source ZIP first; this folder has only root files. |
+| Z | **Zero claims** | No fabricated measurements, training results or individual commit histories. |
 
-Scientific runtime versions are pinned in `requirements-lock.txt`; optional notebook tools are in `requirements-notebook.txt`. Browser gameplay never imports native scientific libraries. Current measured results and provenance are in `results/`, not invented example tables.
+## 12. Links and provenance
+
+- Start here: [simple local setup and code guide](SETUP.md).
+- Public resources (report, viva guide, presentation, video, source download): https://deadzone-project-media.magicalferry64.chatgpt.site/
+- Play online: https://deadzone-3d-ai-uiu.magicalferry64.chatgpt.site/
+- Study: [viva guide](docs/VIVA_PREPARATION.md), [architecture](docs/ARCHITECTURE.md), [every-line study copies](docs/code-walkthrough/README.md), [release 1.2 evidence](docs/RELEASE_1_2.md), [launch readiness](docs/LAUNCH_READINESS.md).
+- Manifest: `SOURCE_MANIFEST.json` — version 1.2.0, distribution date 2026-11-30, base game commit `79edca1f254aa658809b6f72f9a74c35ec00327c`, file hashes and release provenance. Verify restored files against it (e.g. `shasum -a 256 <file>` on macOS).
+- Coding-assistant support is acknowledged; source verification was performed on macOS — do not treat that as a completed Windows or Linux test.

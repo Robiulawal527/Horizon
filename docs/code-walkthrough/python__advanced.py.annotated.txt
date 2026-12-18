@@ -1,0 +1,177 @@
+SOURCE: python/advanced.py
+SHA256: 187a65e6f4f2761d0827fb8d04b2b20a35b2cfe8f233b22451c2cab0391b199f
+PURPOSE: optional bounded CSP, local search, spatial clustering and target coordination
+STUDY COPY ONLY — open the original source to run or edit the project.
+
+0001 | """Optional native laboratory algorithms; none imports the renderer."""                              | EXPLANATION: Continue the surrounding optional bounded CSP, local search, spatial clustering and target coordination definition; read this line together with its enclosing function.
+0002 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0003 | from collections import deque  # BFS connectivity does not need a ready-made pathfinder.             | EXPLANATION: BFS connectivity does not need a ready-made pathfinder.
+0004 | from random import Random  # Local seeded randomness keeps placement reproducible.                   | EXPLANATION: Local seeded randomness keeps placement reproducible.
+0005 | from time import perf_counter  # Report actual elapsed computation time.                             | EXPLANATION: Report actual elapsed computation time.
+0006 | from public.python.ai import manhattan, neighbors, valid, validate_grid  # Reuse the core movement rules. | EXPLANATION: Reuse the core movement rules.
+0007 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0008 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0009 | def hill_climb(grid, start, target, occupied=(), max_iterations=50):                                 | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0010 |     """Accept strict local improvements; this does not promise a global optimum."""                  | EXPLANATION: Continue the surrounding optional bounded CSP, local search, spatial clustering and target coordination definition; read this line together with its enclosing function.
+0011 |     validate_grid(grid)  # Local search must obey the same terrain contract as pathfinding.          | EXPLANATION: Local search must obey the same terrain contract as pathfinding.
+0012 |     if not valid(grid, start) or not valid(grid, target) or max_iterations < 0:  # Reject unsafe objective indexing. | EXPLANATION: Reject unsafe objective indexing.
+0013 |         raise ValueError('Require valid start/target and a nonnegative iteration limit')  # Explain the precondition. | EXPLANATION: Explain the precondition.
+0014 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0015 |     def objective(position):                                                                         | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0016 |         distance = manhattan(position, target)  # Prefer being closer to the assigned target.        | EXPLANATION: Prefer being closer to the assigned target.
+0017 |         crowding = sum(3 / (1 + manhattan(position, other)) for other in occupied)  # Nearby zombies add a penalty. | EXPLANATION: Nearby zombies add a penalty.
+0018 |         terrain = .2 * grid[position[0]][position[1]]  # Expensive local terrain is less attractive. | EXPLANATION: Expensive local terrain is less attractive.
+0019 |         return distance + crowding + terrain  # Lower is better for this minimization problem.       | EXPLANATION: Lower is better for this minimization problem.
+0020 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0021 |     position = tuple(start)  # Store a hashable, consistent row/column position.                     | EXPLANATION: Store a hashable, consistent row/column position.
+0022 |     history = [objective(position)]  # Include the initial score for convergence plots.              | EXPLANATION: Include the initial score for convergence plots.
+0023 |     decisions = []  # Record alternatives so a student can explain each local choice.                | EXPLANATION: Record alternatives so a student can explain each local choice.
+0024 |     for _ in range(max_iterations):  # The iteration cap prevents unlimited local search.            | EXPLANATION: The iteration cap prevents unlimited local search.
+0025 |         choices = neighbors(grid, position)  # Obstacles are excluded by the core neighbour function. | EXPLANATION: Obstacles are excluded by the core neighbour function.
+0026 |         if not choices:  # An isolated cell has no legal improving move.                             | EXPLANATION: An isolated cell has no legal improving move.
+0027 |             break  # Stop without inventing a transition.                                            | EXPLANATION: Stop without inventing a transition.
+0028 |         candidate = min(choices, key=objective)  # Choose the best immediate neighbour.              | EXPLANATION: Choose the best immediate neighbour.
+0029 |         decisions.append({'from': position, 'candidates': [(p, objective(p)) for p in choices]})  # Save actual scores. | EXPLANATION: Save actual scores.
+0030 |         score = objective(candidate)  # Evaluate the proposed move once more for comparison.         | EXPLANATION: Evaluate the proposed move once more for comparison.
+0031 |         if score >= history[-1]:  # Equal/worse moves could cycle or degrade the objective.          | EXPLANATION: Equal/worse moves could cycle or degrade the objective.
+0032 |             break  # This is a local optimum, not proof of global optimality.                        | EXPLANATION: This is a local optimum, not proof of global optimality.
+0033 |         position = candidate  # Accept the strictly improving cell.                                  | EXPLANATION: Accept the strictly improving cell.
+0034 |         history.append(score)  # Accepted scores strictly decrease.                                  | EXPLANATION: Accepted scores strictly decrease.
+0035 |     return {'position': position, 'initial_score': history[0], 'final_score': history[-1], 'iterations': len(history) - 1, 'history': history, 'decisions': decisions} | EXPLANATION: Return the computed value or rendered view to the caller.
+0036 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0037 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0038 | def connected_cells(grid, start):                                                                    | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0039 |     """Return the component reachable by four-directional BFS."""                                    | EXPLANATION: Continue the surrounding optional bounded CSP, local search, spatial clustering and target coordination definition; read this line together with its enclosing function.
+0040 |     reached = {tuple(start)}  # Mark the starting walkable cell immediately.                         | EXPLANATION: Mark the starting walkable cell immediately.
+0041 |     frontier = deque([tuple(start)])  # FIFO explores one graph layer at a time.                     | EXPLANATION: FIFO explores one graph layer at a time.
+0042 |     while frontier:  # Continue until the whole component is discovered.                             | EXPLANATION: Continue until the whole component is discovered.
+0043 |         current = frontier.popleft()  # Take the oldest waiting cell.                                | EXPLANATION: Take the oldest waiting cell.
+0044 |         for candidate in neighbors(grid, current):  # Reuse the game's obstacle rules.               | EXPLANATION: Reuse the game's obstacle rules.
+0045 |             if candidate not in reached:  # Each cell is added at most once.                         | EXPLANATION: Each cell is added at most once.
+0046 |                 reached.add(candidate)  # Mark before insertion to avoid duplicate queue entries.    | EXPLANATION: Mark before insertion to avoid duplicate queue entries.
+0047 |                 frontier.append(candidate)  # Explore this cell's neighbours later.                  | EXPLANATION: Explore this cell's neighbours later.
+0048 |     return reached  # Connectivity depends on obstacles, not weighted optimal paths.                 | EXPLANATION: Connectivity depends on obstacles, not weighted optimal paths.
+0049 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0050 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0051 | def csp_place(grid, zombie_count=4, supply_count=3, minimum_distance=5, seed=17, max_steps=10000):   | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0052 |     """Backtracking entity placement with all-different, distance and connectivity.                  | EXPLANATION: Continue the surrounding optional bounded CSP, local search, spatial clustering and target coordination definition; read this line together with its enclosing function.
+0053 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0054 |     max_steps bounds ALL constraint checks, including forward checking. Previously                   | EXPLANATION: Continue the surrounding optional bounded CSP, local search, spatial clustering and target coordination definition; read this line together with its enclosing function.
+0055 |     only candidate assignments were counted, leaving expensive lookahead unbounded.                  | EXPLANATION: Continue the surrounding optional bounded CSP, local search, spatial clustering and target coordination definition; read this line together with its enclosing function.
+0056 |     """                                                                                              | EXPLANATION: Continue the surrounding optional bounded CSP, local search, spatial clustering and target coordination definition; read this line together with its enclosing function.
+0057 |     validate_grid(grid)  # Reject malformed costs before building variable domains.                  | EXPLANATION: Reject malformed costs before building variable domains.
+0058 |     counts = (zombie_count, supply_count, max_steps)  # These values count discrete operations/entities. | EXPLANATION: These values count discrete operations/entities.
+0059 |     if any(isinstance(n, bool) or not isinstance(n, int) or n < 0 for n in counts) or minimum_distance < 0: | EXPLANATION: Choose behavior according to the displayed condition; only the matching branch runs.
+0060 |         raise ValueError('Counts, search budget and minimum distance must be nonnegative')  # Reject impossible settings. | EXPLANATION: Reject impossible settings.
+0061 |     begin = perf_counter()  # Measure complete generation work.                                      | EXPLANATION: Measure complete generation work.
+0062 |     rng = Random(seed)  # Do not change the process-wide random state.                               | EXPLANATION: Do not change the process-wide random state.
+0063 |     cells = [(r, c) for r, row in enumerate(grid) for c, cost in enumerate(row) if cost > 0]  # Walkable domains only. | EXPLANATION: Walkable domains only.
+0064 |     variables = ['player', 'evacuation'] + [f'supply{i}' for i in range(supply_count)] + [f'zombie{i}' for i in range(zombie_count)]  # Named CSP variables. | EXPLANATION: Named CSP variables.
+0065 |     domains = {name: rng.sample(cells, len(cells)) for name in variables}  # Seeded domain order, not random placement alone. | EXPLANATION: Seeded domain order, not random placement alone.
+0066 |     assigned = {}  # Partial assignment grows and shrinks during backtracking.                       | EXPLANATION: Partial assignment grows and shrinks during backtracking.
+0067 |     component_cache = {}  # A player cell's connectivity is computed once, not once per constraint check. | EXPLANATION: A player cell's connectivity is computed once, not once per constraint check.
+0068 |     steps = 0  # Count every allowed() evaluation, including lookahead.                              | EXPLANATION: Count every allowed() evaluation, including lookahead.
+0069 |     backtracks = 0  # Count rejected tentative assignments.                                          | EXPLANATION: Count rejected tentative assignments.
+0070 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0071 |     class BudgetExhausted(Exception):                                                                | EXPLANATION: Group related behavior and state in a class.
+0072 |         pass  # Internal control flow exits all recursion when the strict budget is spent.           | EXPLANATION: Internal control flow exits all recursion when the strict budget is spent.
+0073 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0074 |     def allowed(name, position):                                                                     | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0075 |         nonlocal steps  # This counter belongs to the whole CSP attempt.                             | EXPLANATION: This counter belongs to the whole CSP attempt.
+0076 |         if steps >= max_steps:  # Enforce the limit before performing another constraint check.      | EXPLANATION: Enforce the limit before performing another constraint check.
+0077 |             raise BudgetExhausted  # Avoid an unbounded forward-checking scan.                       | EXPLANATION: Avoid an unbounded forward-checking scan.
+0078 |         steps += 1  # Each constraint evaluation consumes budget.                                    | EXPLANATION: Each constraint evaluation consumes budget.
+0079 |         if position in assigned.values():  # All variables need different initial cells.             | EXPLANATION: All variables need different initial cells.
+0080 |             return False  # All-different constraint failed.                                         | EXPLANATION: All-different constraint failed.
+0081 |         player = assigned.get('player')  # Later variables are constrained relative to the player.   | EXPLANATION: Later variables are constrained relative to the player.
+0082 |         if player is not None:  # The first variable itself does not need this test.                 | EXPLANATION: The first variable itself does not need this test.
+0083 |             if name.startswith('zombie') and manhattan(position, player) < minimum_distance:         | EXPLANATION: Choose behavior according to the displayed condition; only the matching branch runs.
+0084 |                 return False  # Initial enemies must not be too close to the player.                 | EXPLANATION: Initial enemies must not be too close to the player.
+0085 |             if player not in component_cache:  # A new tentative player cell needs its own component. | EXPLANATION: A new tentative player cell needs its own component.
+0086 |                 component_cache[player] = connected_cells(grid, player)  # BFS proves reachability.  | EXPLANATION: BFS proves reachability.
+0087 |             if position not in component_cache[player]:  # Required entities must share that component. | EXPLANATION: Required entities must share that component.
+0088 |                 return False  # A supply/extraction on an isolated island would be invalid.          | EXPLANATION: A supply/extraction on an isolated island would be invalid.
+0089 |         return True  # Every applicable constraint is satisfied.                                     | EXPLANATION: Every applicable constraint is satisfied.
+0090 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0091 |     def solve(index):                                                                                | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0092 |         nonlocal backtracks  # Failed recursive assignments update the common metric.                | EXPLANATION: Failed recursive assignments update the common metric.
+0093 |         if index == len(variables):  # Every variable has a legal value.                             | EXPLANATION: Every variable has a legal value.
+0094 |             return True  # A complete solution has been found.                                       | EXPLANATION: A complete solution has been found.
+0095 |         name = variables[index]  # Fixed variable ordering keeps the demonstration understandable.   | EXPLANATION: Fixed variable ordering keeps the demonstration understandable.
+0096 |         for position in domains[name]:  # Try values in reproducible randomized order.               | EXPLANATION: Try values in reproducible randomized order.
+0097 |             if not allowed(name, position):  # Check current constraints before assignment.          | EXPLANATION: Check current constraints before assignment.
+0098 |                 continue  # Try the next domain value.                                               | EXPLANATION: Try the next domain value.
+0099 |             assigned[name] = position  # Tentatively extend the assignment.                          | EXPLANATION: Tentatively extend the assignment.
+0100 |             remaining = variables[index + 1:]  # Only unassigned variables require forward checking. | EXPLANATION: Only unassigned variables require forward checking.
+0101 |             viable = all(any(allowed(other, p) for p in domains[other]) for other in remaining)  # Each needs at least one legal value. | EXPLANATION: Each needs at least one legal value.
+0102 |             if viable and solve(index + 1):  # Recurse only if lookahead did not empty a domain.     | EXPLANATION: Recurse only if lookahead did not empty a domain.
+0103 |                 return True  # Keep the successful assignment intact.                                | EXPLANATION: Keep the successful assignment intact.
+0104 |             del assigned[name]  # Undo the failed tentative choice.                                  | EXPLANATION: Undo the failed tentative choice.
+0105 |             backtracks += 1  # This is a genuine backtracking operation.                             | EXPLANATION: This is a genuine backtracking operation.
+0106 |         return False  # No domain value produced a solution.                                         | EXPLANATION: No domain value produced a solution.
+0107 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0108 |     success = False  # Empty/impossible/budget-limited inputs remain failures.                       | EXPLANATION: Empty/impossible/budget-limited inputs remain failures.
+0109 |     if len(cells) >= len(variables) and max_steps > 0:  # A simple pigeonhole check avoids pointless recursion. | EXPLANATION: A simple pigeonhole check avoids pointless recursion.
+0110 |         try:                                                                                         | EXPLANATION: Handle a recoverable failure and perform the indicated error or cleanup behavior.
+0111 |             success = solve(0)  # Execute the actual constraint search.                              | EXPLANATION: Execute the actual constraint search.
+0112 |         except BudgetExhausted:                                                                      | EXPLANATION: Handle a recoverable failure and perform the indicated error or cleanup behavior.
+0113 |             success = False  # Budget exhaustion is reported as bounded generation failure.          | EXPLANATION: Budget exhaustion is reported as bounded generation failure.
+0114 |     return {'success': success, 'assignment': assigned.copy() if success else {}, 'backtracks': backtracks, 'steps': steps, 'generation_time': perf_counter() - begin} | EXPLANATION: Return the computed value or rendered view to the caller.
+0115 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0116 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0117 | def _points_array(points, k, dimensions=None):                                                       | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0118 |     import numpy as np  # Load scientific libraries only for the optional clustering feature.        | EXPLANATION: Load scientific libraries only for the optional clustering feature.
+0119 |     x = np.asarray(points, dtype=float)  # Coordinates become a numeric matrix.                      | EXPLANATION: Coordinates become a numeric matrix.
+0120 |     if isinstance(k, bool) or not isinstance(k, int) or k < 1 or x.ndim != 2 or len(x) < k or x.shape[1] == 0: | EXPLANATION: Choose behavior according to the displayed condition; only the matching branch runs.
+0121 |         raise ValueError('Require finite N×D points and 1 <= K <= N')  # Prevent invalid K or dimensions. | EXPLANATION: Prevent invalid K or dimensions.
+0122 |     if not np.isfinite(x).all() or (dimensions is not None and x.shape[1] != dimensions):  # Zombie features are exactly row/column. | EXPLANATION: Zombie features are exactly row/column.
+0123 |         raise ValueError('Invalid point dimensions or nonfinite coordinates')  # NaN distances cannot form meaningful clusters. | EXPLANATION: NaN distances cannot form meaningful clusters.
+0124 |     return x  # Both K-Means implementations use identical input validation.                         | EXPLANATION: Both K-Means implementations use identical input validation.
+0125 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0126 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0127 | def kmeans_scratch(points, k=3, seed=17, max_iterations=100):                                        | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0128 |     import numpy as np  # The educational implementation still uses efficient array arithmetic.      | EXPLANATION: The educational implementation still uses efficient array arithmetic.
+0129 |     x = _points_array(points, k)  # Validate the same finite numeric input contract.                 | EXPLANATION: Validate the same finite numeric input contract.
+0130 |     if isinstance(max_iterations, bool) or not isinstance(max_iterations, int) or max_iterations < 1: | EXPLANATION: Choose behavior according to the displayed condition; only the matching branch runs.
+0131 |         raise ValueError('max_iterations must be a positive integer')  # Zero iterations previously left a variable undefined. | EXPLANATION: Zero iterations previously left a variable undefined.
+0132 |     rng = np.random.default_rng(seed)  # Seeded local initialization is reproducible.                | EXPLANATION: Seeded local initialization is reproducible.
+0133 |     centers = x[rng.choice(len(x), k, replace=False)].copy()  # Select K starting observations without reusing an index. | EXPLANATION: Select K starting observations without reusing an index.
+0134 |     for iteration in range(max_iterations):  # Lloyd's algorithm stops on convergence or this bound. | EXPLANATION: Lloyd's algorithm stops on convergence or this bound.
+0135 |         distances = ((x[:, None, :] - centers[None, :, :]) ** 2).sum(2)  # Pairwise squared Euclidean distances. | EXPLANATION: Pairwise squared Euclidean distances.
+0136 |         labels = distances.argmin(1)  # Assign each point to its nearest centroid.                   | EXPLANATION: Assign each point to its nearest centroid.
+0137 |         new = np.array([x[labels == i].mean(0) if (labels == i).any() else centers[i] for i in range(k)])  # Preserve empty-cluster centres safely. | EXPLANATION: Preserve empty-cluster centres safely.
+0138 |         if np.allclose(new, centers):  # Centroids no longer change meaningfully.                    | EXPLANATION: Centroids no longer change meaningfully.
+0139 |             centers = new  # Keep the final computed means, even within tolerance.                   | EXPLANATION: Keep the final computed means, even within tolerance.
+0140 |             break  # Further iterations would not change the educational result materially.          | EXPLANATION: Further iterations would not change the educational result materially.
+0141 |         centers = new  # Use updated means for the next assignment step.                             | EXPLANATION: Use updated means for the next assignment step.
+0142 |     labels = ((x[:, None, :] - centers[None, :, :]) ** 2).sum(2).argmin(1)  # Final labels must match final centroids. | EXPLANATION: Final labels must match final centroids.
+0143 |     inertia = float(((x - centers[labels]) ** 2).sum())  # Within-cluster sum of squared distances.  | EXPLANATION: Within-cluster sum of squared distances.
+0144 |     return {'labels': labels, 'centroids': centers, 'inertia': inertia, 'iterations': iteration + 1} | EXPLANATION: Return the computed value or rendered view to the caller.
+0145 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0146 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0147 | def cluster_zombies(points, k=3, seed=17):                                                           | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0148 |     from sklearn.cluster import KMeans  # Main native implementation uses the requested library.     | EXPLANATION: Main native implementation uses the requested library.
+0149 |     from sklearn.metrics import silhouette_score  # Silhouette needs more than one nontrivial cluster. | EXPLANATION: Silhouette needs more than one nontrivial cluster.
+0150 |     x = _points_array(points, k, dimensions=2)  # Features are row and column coordinates only.      | EXPLANATION: Features are row and column coordinates only.
+0151 |     begin = perf_counter()  # Measure model fitting and quality-metric computation.                  | EXPLANATION: Measure model fitting and quality-metric computation.
+0152 |     model = KMeans(n_clusters=k, random_state=seed, n_init=10).fit(x)  # Repeat initialization to reduce poor local starts. | EXPLANATION: Repeat initialization to reduce poor local starts.
+0153 |     unique = len(set(model.labels_))  # Duplicate observations can yield fewer actual clusters than K. | EXPLANATION: Duplicate observations can yield fewer actual clusters than K.
+0154 |     silhouette = silhouette_score(x, model.labels_) if 1 < unique < len(x) else None  # Do not compute an undefined metric. | EXPLANATION: Do not compute an undefined metric.
+0155 |     return {'labels': model.labels_.tolist(), 'centroids': model.cluster_centers_.tolist(), 'inertia': float(model.inertia_), 'silhouette': silhouette, 'execution_time': perf_counter() - begin} | EXPLANATION: Return the computed value or rendered view to the caller.
+0156 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0157 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0158 | def approach_targets(grid, player, k):                                                               | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0159 |     """Coordination is separate from clustering; only reachable approach cells qualify."""           | EXPLANATION: Continue the surrounding optional bounded CSP, local search, spatial clustering and target coordination definition; read this line together with its enclosing function.
+0160 |     validate_grid(grid)  # Check navigation before projecting approach offsets.                      | EXPLANATION: Check navigation before projecting approach offsets.
+0161 |     if not valid(grid, player) or not isinstance(k, int) or not 1 <= k <= 5:  # Five documented approach offsets exist. | EXPLANATION: Five documented approach offsets exist.
+0162 |         raise ValueError('Require a valid player and 1 <= K <= 5')  # Do not silently return a truncated plan. | EXPLANATION: Do not silently return a truncated plan.
+0163 |     reachable = connected_cells(grid, player)  # A nearby cell across a wall may still be unreachable. | EXPLANATION: A nearby cell across a wall may still be unreachable.
+0164 |     candidates = sorted(p for p in reachable if manhattan(p, player) <= 4)  # Deterministic valid approach region. | EXPLANATION: Deterministic valid approach region.
+0165 |     offsets = [(-3, 0), (0, 3), (3, 0), (0, -3), (-2, -2)]  # Spread groups around the target.       | EXPLANATION: Spread groups around the target.
+0166 |     chosen = []  # Distinct regions reduce—but do not guarantee removal of—crowding.                 | EXPLANATION: Distinct regions reduce—but do not guarantee removal of—crowding.
+0167 |     for dr, dc in offsets[:k]:  # One projected target per requested group.                          | EXPLANATION: One projected target per requested group.
+0168 |         available = [p for p in candidates if p not in chosen]  # Avoid giving two groups the exact same cell. | EXPLANATION: Avoid giving two groups the exact same cell.
+0169 |         if not available:  # An isolated/small component cannot supply K different regions.          | EXPLANATION: An isolated/small component cannot supply K different regions.
+0170 |             break  # The caller must handle fewer regions rather than index blindly.                 | EXPLANATION: The caller must handle fewer regions rather than index blindly.
+0171 |         chosen.append(min(available, key=lambda p: manhattan(p, (player[0] + dr, player[1] + dc))))  # Nearest legal projection. | EXPLANATION: Nearest legal projection.
+0172 |     return chosen  # Search algorithms still compute actual paths to these targets.                  | EXPLANATION: Search algorithms still compute actual paths to these targets.

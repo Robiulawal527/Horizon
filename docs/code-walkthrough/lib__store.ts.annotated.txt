@@ -1,0 +1,60 @@
+SOURCE: lib/store.ts
+SHA256: 43b360d2c3828f2b462ed5c7fa0362d3174e61de8c73ecc7636f8cfa8a13127f
+PURPOSE: shared menu, settings and mission state
+STUDY COPY ONLY — open the original source to run or edit the project.
+
+0001 | import { create } from "zustand"; // Subscribe React components to shared game state.                | EXPLANATION: Subscribe React components to shared game state.
+0002 | import type { Algorithm } from "./ai"; // Restrict search selection to manually implemented Python algorithms. | EXPLANATION: Restrict search selection to manually implemented Python algorithms.
+0003 | import { createMission } from "./simulation.ts"; // Use the same initial rules as the headless acceptance tests. | EXPLANATION: Use the same initial rules as the headless acceptance tests.
+0004 | import type { Mission } from "./simulation.ts"; // Separate game rules from browser presentation settings. | EXPLANATION: Separate game rules from browser presentation settings.
+0005 | export type { Zombie } from "./simulation.ts"; // Preserve the renderer's simple type import.        | EXPLANATION: Preserve the renderer's simple type import.
+0006 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0007 | type State = Mission & {                                                                             | EXPLANATION: Describe a TypeScript data shape; this type is checked during development, not executed.
+0008 |   runId: number; // A changed run ID rejects responses from an earlier restart.                      | EXPLANATION: A changed run ID rejects responses from an earlier restart.
+0009 |   screen: string; // The menu or gameplay screen currently displayed.                                | EXPLANATION: The menu or gameplay screen currently displayed.
+0010 |   algorithm: Algorithm; // The Python search selected by the user.                                   | EXPLANATION: The Python search selected by the user.
+0011 |   difficulty: string; // The selected zombie-speed preset.                                           | EXPLANATION: The selected zombie-speed preset.
+0012 |   count: number; // The chosen initial enemy population.                                             | EXPLANATION: The chosen initial enemy population.
+0013 |   showPaths: boolean; // Whether the renderer should draw Python's returned routes.                  | EXPLANATION: Whether the renderer should draw Python's returned routes.
+0014 |   consent: boolean; // Logging is disabled until the user explicitly opts in.                        | EXPLANATION: Logging is disabled until the user explicitly opts in.
+0015 |   playing: boolean; // False during the briefing, pause or a terminal screen.                        | EXPLANATION: False during the briefing, pause or a terminal screen.
+0016 |   locked: boolean; // Whether browser pointer capture is currently active.                           | EXPLANATION: Whether browser pointer capture is currently active.
+0017 |   sound: boolean; // Whether synthesized effects may play.                                           | EXPLANATION: Whether synthesized effects may play.
+0018 |   masterVolume: number; // Overall sound level, controlled from zero to one.                         | EXPLANATION: Overall sound level, controlled from zero to one.
+0019 |   musicVolume: number; // Ambient/music layer level, controlled separately from effects.             | EXPLANATION: Ambient/music layer level, controlled separately from effects.
+0020 |   sensitivity: number; // User-controlled multiplier for mouse aiming.                               | EXPLANATION: User-controlled multiplier for mouse aiming.
+0021 |   aiStatus: string; // Readable worker startup or failure feedback.                                  | EXPLANATION: Readable worker startup or failure feedback.
+0022 |   fps: number; // A rendering metric, separate from algorithm execution time.                        | EXPLANATION: A rendering metric, separate from algorithm execution time.
+0023 |   set: (values: Partial<State>) => void; // Publish a bounded collection of state changes.           | EXPLANATION: Publish a bounded collection of state changes.
+0024 |   start: () => void; // Restart the mission while retaining the user's settings.                     | EXPLANATION: Restart the mission while retaining the user's settings.
+0025 | };                                                                                                   | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.
+0026 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0027 | export const useGame = create<State>((set) => ({                                                     | EXPLANATION: Set the displayed field or configuration value used by shared menu, settings and mission state.
+0028 |   ...createMission(), // Populate all deterministic mission values from one source.                  | EXPLANATION: Populate all deterministic mission values from one source.
+0029 |   runId: 0, // No playable session has been started yet.                                             | EXPLANATION: No playable session has been started yet.
+0030 |   screen: "menu", // Open the main menu before entering the city.                                    | EXPLANATION: Open the main menu before entering the city.
+0031 |   algorithm: "astar", // Use optimal weighted search by default.                                     | EXPLANATION: Use optimal weighted search by default.
+0032 |   difficulty: "Normal", // Choose the balanced initial speed preset.                                 | EXPLANATION: Choose the balanced initial speed preset.
+0033 |   count: 3, // Progress through three, four and five enemies by default.                             | EXPLANATION: Progress through three, four and five enemies by default.
+0034 |   showPaths: false, // Keep the normal game view clear until visualization is requested.             | EXPLANATION: Keep the normal game view clear until visualization is requested.
+0035 |   consent: false, // Never collect research records without opt-in.                                  | EXPLANATION: Never collect research records without opt-in.
+0036 |   playing: false, // The Start button must explicitly begin simulation.                              | EXPLANATION: The Start button must explicitly begin simulation.
+0037 |   locked: false, // Mouse capture is optional and initially disabled.                                | EXPLANATION: Mouse capture is optional and initially disabled.
+0038 |   sound: true, // Audio still respects the browser's interaction policy.                             | EXPLANATION: Audio still respects the browser's interaction policy.
+0039 |   masterVolume: 0.7, // Start at a comfortable level rather than maximum volume.                     | EXPLANATION: Start at a comfortable level rather than maximum volume.
+0040 |   musicVolume: 0.22, // Keep the atmosphere quieter than the useful combat cues.                     | EXPLANATION: Keep the atmosphere quieter than the useful combat cues.
+0041 |   sensitivity: 1, // Begin with the standard aiming multiplier.                                      | EXPLANATION: Begin with the standard aiming multiplier.
+0042 |   aiStatus: "Loading Python…", // Explain the first-run worker initialization.                       | EXPLANATION: Explain the first-run worker initialization.
+0043 |   fps: 0, // Rendering updates will publish an actual value.                                         | EXPLANATION: Rendering updates will publish an actual value.
+0044 |   set, // Expose Zustand's partial update method to controllers.                                     | EXPLANATION: Expose Zustand's partial update method to controllers.
+0045 |   start: () =>                                                                                       | EXPLANATION: Set the displayed field or configuration value used by shared menu, settings and mission state.
+0046 |     set((previous) => ({                                                                             | EXPLANATION: Set the displayed field or configuration value used by shared menu, settings and mission state.
+0047 |       // Create a fresh mission instead of resetting fields in several places.                       | EXPLANATION: Explanatory comment; it does not execute as game logic.
+0048 |       ...createMission(previous.count), // Reset health, objectives, enemies and combat timers together. | EXPLANATION: Reset health, objectives, enemies and combat timers together.
+0049 |       runId: previous.runId + 1, // Invalidate earlier asynchronous Python results.                  | EXPLANATION: Invalidate earlier asynchronous Python results.
+0050 |       screen: "game", // Display the city and its deployment briefing.                               | EXPLANATION: Display the city and its deployment briefing.
+0051 |       playing: false, // Freeze the simulation until Start is pressed.                               | EXPLANATION: Freeze the simulation until Start is pressed.
+0052 |       locked: false, // A restart must never assume the cursor is still captured.                    | EXPLANATION: A restart must never assume the cursor is still captured.
+0053 |       aiStatus: "Loading Python…", // Let the controller report actual readiness for this run.       | EXPLANATION: Let the controller report actual readiness for this run.
+0054 |     })),                                                                                             | EXPLANATION: Continue the surrounding shared menu, settings and mission state definition; read this line together with its enclosing function.
+0055 | }));                                                                                                 | EXPLANATION: Continue the surrounding shared menu, settings and mission state definition; read this line together with its enclosing function.

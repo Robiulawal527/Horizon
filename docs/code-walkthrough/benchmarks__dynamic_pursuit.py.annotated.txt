@@ -1,0 +1,61 @@
+SOURCE: benchmarks/dynamic_pursuit.py
+SHA256: b08c21cc5afd9638ebe34ea5ab5515bfbb54f48fff04c2d7eb785869998e9e8e
+PURPOSE: the dynamic pursuit module
+STUDY COPY ONLY — open the original source to run or edit the project.
+
+0001 | """Deterministic grid-step pursuit; a step is NOT a rendering-frame or wall-clock second."""         | EXPLANATION: Continue the surrounding the dynamic pursuit module definition; read this line together with its enclosing function.
+0002 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0003 | import csv  # Save actual headless simulation outcomes.                                              | EXPLANATION: Save actual headless simulation outcomes.
+0004 | from collections import Counter  # Measure overlapping zombie cells as congestion.                   | EXPLANATION: Measure overlapping zombie cells as congestion.
+0005 | from pathlib import Path  # Ensure result directories exist on a fresh checkout.                     | EXPLANATION: Ensure result directories exist on a fresh checkout.
+0006 | from public.python.ai import manhattan, search  # Use the production manually implemented searches.  | EXPLANATION: Use the production manually implemented searches.
+0007 | from python.advanced import approach_targets, cluster_zombies  # Clustering and coordination are separate operations. | EXPLANATION: Clustering and coordination are separate operations.
+0008 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0009 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0010 | def simulate(algorithm='astar', population=8, clustering=False, steps=120):                          | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0011 |     if any(isinstance(value, bool) or not isinstance(value, int) or value < 1 for value in (population, steps)): | EXPLANATION: Choose behavior according to the displayed condition; only the matching branch runs.
+0012 |         raise ValueError('Population and steps must be positive integers')  # Avoid empty averages and division by zero. | EXPLANATION: Avoid empty averages and division by zero.
+0013 |     grid = [[1] * 20 for _ in range(20)]  # Shared deterministic map for every comparison condition. | EXPLANATION: Shared deterministic map for every comparison condition.
+0014 |     for row in range(3, 17):  # Add the same central obstacle to all runs.                           | EXPLANATION: Add the same central obstacle to all runs.
+0015 |         if row not in (5, 10, 15):  # Three gaps require actual route decisions.                     | EXPLANATION: Three gaps require actual route decisions.
+0016 |             grid[row][10] = 0  # Zero is an impassable wall.                                         | EXPLANATION: Zero is an impassable wall.
+0017 |     starts = [(18, column) for column in range(1, 19)]  # Preserve the initial experiment's unique far-side spawn row. | EXPLANATION: Preserve the initial experiment's unique far-side spawn row.
+0018 |     starts += [(row, column) for row in range(17, 9, -1) for column in range(1, 19) if grid[row][column] > 0]  # Additional unique cells permit larger valid populations. | EXPLANATION: Additional unique cells permit larger valid populations.
+0019 |     if population > len(starts):  # Do not silently reuse occupied initial cells.                    | EXPLANATION: Do not silently reuse occupied initial cells.
+0020 |         raise ValueError('Population exceeds the available distinct spawn cells')  # A changed map/setup needs explicit design. | EXPLANATION: A changed map/setup needs explicit design.
+0021 |     positions = starts[:population]  # Each run begins with identical agent characteristics and locations. | EXPLANATION: Each run begins with identical agent characteristics and locations.
+0022 |     captured = 0  # A run succeeds only when an actual player/zombie cell coincidence occurs.        | EXPLANATION: A run succeeds only when an actual player/zombie cell coincidence occurs.
+0023 |     capture_time = None  # Failed runs have no invented capture duration.                            | EXPLANATION: Failed runs have no invented capture duration.
+0024 |     replans = 0  # Count actual search invocations.                                                  | EXPLANATION: Count actual search invocations.
+0025 |     congestion = []  # Record excess same-cell occupancy per simulated step.                         | EXPLANATION: Record excess same-cell occupancy per simulated step.
+0026 |     distances = []  # Record remaining distance to the assigned coordination target.                 | EXPLANATION: Record remaining distance to the assigned coordination target.
+0027 |     for step in range(steps):  # The player trace is fixed rather than controlled by an algorithm-specific policy. | EXPLANATION: The player trace is fixed rather than controlled by an algorithm-specific policy.
+0028 |         player = (2, 2 + (step // 4) % 16)  # Same prerecorded/scripted movement sequence for all conditions. | EXPLANATION: 4) % 16)  # Same prerecorded/scripted movement sequence for all conditions.
+0029 |         targets = [player] * population  # Direct pursuit is the no-clustering baseline.             | EXPLANATION: Direct pursuit is the no-clustering baseline.
+0030 |         if clustering and population >= 3:  # K=3 requires at least three observations.              | EXPLANATION: K=3 requires at least three observations.
+0031 |             clusters = cluster_zombies(positions, 3)  # K-Means labels positions; it does not plan paths. | EXPLANATION: K-Means labels positions; it does not plan paths.
+0032 |             regions = approach_targets(grid, player, 3)  # Separate logic chooses reachable nearby approach cells. | EXPLANATION: Separate logic chooses reachable nearby approach cells.
+0033 |             targets = [regions[label % len(regions)] if regions else player for label in clusters['labels']]  # Small reachable regions cannot crash label lookup. | EXPLANATION: Small reachable regions cannot crash label lookup.
+0034 |         for index, position in enumerate(positions):  # All enemies move at the same one-cell-per-step speed. | EXPLANATION: All enemies move at the same one-cell-per-step speed.
+0035 |             target = player if manhattan(position, player) <= 4 else targets[index]  # Close-range direct pursuit permits capture. | EXPLANATION: Close-range direct pursuit permits capture.
+0036 |             result = search(grid, position, target, algorithm)  # Actual pathfinding remains the selected Python search. | EXPLANATION: Actual pathfinding remains the selected Python search.
+0037 |             replans += 1  # Record every requested plan, including failures.                         | EXPLANATION: Record every requested plan, including failures.
+0038 |             if len(result.path) > 1:  # A failed/zero-length route supplies no movement.             | EXPLANATION: A failed/zero-length route supplies no movement.
+0039 |                 positions[index] = result.path[1]  # Follow exactly one legal cardinal transition.   | EXPLANATION: Follow exactly one legal cardinal transition.
+0040 |             distances.append(manhattan(positions[index], target))  # Measure target progress consistently. | EXPLANATION: Measure target progress consistently.
+0041 |         congestion.append(sum(count - 1 for count in Counter(positions).values() if count > 1))  # Overlaps remain permitted and are reported honestly. | EXPLANATION: Overlaps remain permitted and are reported honestly.
+0042 |         if player in positions:  # Reaching the player's cell is the defined capture event.          | EXPLANATION: Reaching the player's cell is the defined capture event.
+0043 |             captured = 1  # Boolean success is stored numerically for CSV aggregation.               | EXPLANATION: Boolean success is stored numerically for CSV aggregation.
+0044 |             capture_time = step + 1  # Report one-based simulation steps, never seconds.             | EXPLANATION: Report one-based simulation steps, never seconds.
+0045 |             break  # No later future trace is needed after capture.                                  | EXPLANATION: No later future trace is needed after capture.
+0046 |     return dict(algorithm=algorithm, population=population, clustering=int(clustering), success=captured, capture_time=capture_time, replans=replans, congestion=sum(congestion) / len(congestion), target_distance=sum(distances) / len(distances))  # Metrics come only from this run. | EXPLANATION: Metrics come only from this run.
+0047 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0048 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0049 | if __name__ == '__main__':                                                                           | EXPLANATION: Choose behavior according to the displayed condition; only the matching branch runs.
+0050 |     rows = [simulate(algorithm, population, enabled) for algorithm in ('bfs', 'ucs', 'greedy', 'astar') for population in (4, 8, 16) for enabled in (False, True)]  # Twenty-four comparable conditions. | EXPLANATION: Twenty-four comparable conditions.
+0051 |     Path('results').mkdir(exist_ok=True)  # A fresh checkout may have no generated output directory. | EXPLANATION: A fresh checkout may have no generated output directory.
+0052 |     with open('results/pursuit.csv', 'w', newline='', encoding='utf-8') as stream:  # Write portable actual-results CSV. | EXPLANATION: Write portable actual-results CSV.
+0053 |         writer = csv.DictWriter(stream, fieldnames=rows[0])  # Preserve a consistent column order.   | EXPLANATION: Preserve a consistent column order.
+0054 |         writer.writeheader()  # Include metric names.                                                | EXPLANATION: Include metric names.
+0055 |         writer.writerows(rows)  # Never fabricate missing capture times or successes.                | EXPLANATION: Never fabricate missing capture times or successes.
+0056 |     print(f'Exported {len(rows)} measured pursuit runs')  # State the actual run count.              | EXPLANATION: State the actual run count.

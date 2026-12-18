@@ -1,0 +1,101 @@
+SOURCE: tests/ai-worker.test.mjs
+SHA256: 1f4f7f50d3b479c0c2c9a9fdcd18f7c827d8c0f2ae55af65d0a841362dc11e02
+PURPOSE: the ai-worker.test module
+STUDY COPY ONLY — open the original source to run or edit the project.
+
+0001 | import assert from "node:assert/strict"; // Verify real promise and recovery behaviour, not a JavaScript pathfinding substitute. | EXPLANATION: Verify real promise and recovery behaviour, not a JavaScript pathfinding substitute.
+0002 | import { paths, resetAI } from "../lib/ai.ts"; // Exercise the actual browser-to-worker client in isolation. | EXPLANATION: Exercise the actual browser-to-worker client in isolation.
+0003 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0004 | const instances = []; // Keep fake transport instances observable to these tests.                    | EXPLANATION: Keep fake transport instances observable to these tests.
+0005 | class FakeWorker {                                                                                   | EXPLANATION: Group related behavior and state in a class.
+0006 |   constructor(url, options) {                                                                        | EXPLANATION: Continue the surrounding the ai-worker.test module definition; read this line together with its enclosing function.
+0007 |     this.url = url;                                                                                  | EXPLANATION: Set the displayed field or configuration value used by the ai-worker.test module.
+0008 |     this.options = options;                                                                          | EXPLANATION: Set the displayed field or configuration value used by the ai-worker.test module.
+0009 |     this.messages = [];                                                                              | EXPLANATION: Set the displayed field or configuration value used by the ai-worker.test module.
+0010 |     this.terminated = false;                                                                         | EXPLANATION: Set the displayed field or configuration value used by the ai-worker.test module.
+0011 |     instances.push(this);                                                                            | EXPLANATION: Call the displayed object's method as part of the ai-worker.test module.
+0012 |   } // Emulate only Worker transport, never Python algorithms.                                       | EXPLANATION: Emulate only Worker transport, never Python algorithms.
+0013 |   postMessage(message) {                                                                             | EXPLANATION: Continue the surrounding the ai-worker.test module definition; read this line together with its enclosing function.
+0014 |     this.messages.push(message);                                                                     | EXPLANATION: Call the displayed object's method as part of the ai-worker.test module.
+0015 |   } // Let each test inspect the real serialized batch.                                              | EXPLANATION: Let each test inspect the real serialized batch.
+0016 |   terminate() {                                                                                      | EXPLANATION: Continue the surrounding the ai-worker.test module definition; read this line together with its enclosing function.
+0017 |     this.terminated = true;                                                                          | EXPLANATION: Set the displayed field or configuration value used by the ai-worker.test module.
+0018 |   } // Record whether recovery discards a failed transport.                                          | EXPLANATION: Record whether recovery discards a failed transport.
+0019 |   reply(result, id = this.messages.at(-1).id) {                                                      | EXPLANATION: Set the displayed field or configuration value used by the ai-worker.test module.
+0020 |     this.onmessage({ data: { id, result } });                                                        | EXPLANATION: Call the displayed object's method as part of the ai-worker.test module.
+0021 |   } // Deliver a deterministic protocol response.                                                    | EXPLANATION: Deliver a deterministic protocol response.
+0022 | }                                                                                                    | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.
+0023 | globalThis.Worker = FakeWorker; // Node has no browser Worker, so provide a controlled message transport. | EXPLANATION: Node has no browser Worker, so provide a controlled message transport.
+0024 | const map = [[1, 1]]; // This fixture verifies protocol shape rather than pathfinding quality.       | EXPLANATION: This fixture verifies protocol shape rather than pathfinding quality.
+0025 | const requests = [{ start: [0, 0], goal: [0, 1] }]; // Preserve the same endpoint shape used by real gameplay. | EXPLANATION: Preserve the same endpoint shape used by real gameplay.
+0026 | const result = {                                                                                     | EXPLANATION: Create the named local value or reference for the ai-worker.test module.
+0027 |   path: [                                                                                            | EXPLANATION: Continue the surrounding the ai-worker.test module definition; read this line together with its enclosing function.
+0028 |     [0, 0],                                                                                          | EXPLANATION: Continue the surrounding the ai-worker.test module definition; read this line together with its enclosing function.
+0029 |     [0, 1],                                                                                          | EXPLANATION: Continue the surrounding the ai-worker.test module definition; read this line together with its enclosing function.
+0030 |   ],                                                                                                 | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.
+0031 |   path_length: 1,                                                                                    | EXPLANATION: Continue the surrounding the ai-worker.test module definition; read this line together with its enclosing function.
+0032 |   path_cost: 1,                                                                                      | EXPLANATION: Continue the surrounding the ai-worker.test module definition; read this line together with its enclosing function.
+0033 |   nodes_expanded: 2,                                                                                 | EXPLANATION: Continue the surrounding the ai-worker.test module definition; read this line together with its enclosing function.
+0034 |   execution_time: 0.001,                                                                             | EXPLANATION: Continue the surrounding the ai-worker.test module definition; read this line together with its enclosing function.
+0035 |   peak_memory: null,                                                                                 | EXPLANATION: Continue the surrounding the ai-worker.test module definition; read this line together with its enclosing function.
+0036 |   success: true,                                                                                     | EXPLANATION: Continue the surrounding the ai-worker.test module definition; read this line together with its enclosing function.
+0037 |   expansion_order: [                                                                                 | EXPLANATION: Continue the surrounding the ai-worker.test module definition; read this line together with its enclosing function.
+0038 |     [0, 0],                                                                                          | EXPLANATION: Continue the surrounding the ai-worker.test module definition; read this line together with its enclosing function.
+0039 |     [0, 1],                                                                                          | EXPLANATION: Continue the surrounding the ai-worker.test module definition; read this line together with its enclosing function.
+0040 |   ],                                                                                                 | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.
+0041 |   frontier: [],                                                                                      | EXPLANATION: Continue the surrounding the ai-worker.test module definition; read this line together with its enclosing function.
+0042 | }; // Use an explicit result envelope without claiming measured benchmark data.                      | EXPLANATION: Use an explicit result envelope without claiming measured benchmark data.
+0043 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0044 | resetAI(); // Start each case with a clean transport state.                                          | EXPLANATION: Start each case with a clean transport state.
+0045 | const first = paths(map, requests, "astar"); // Send one batch through the production client.        | EXPLANATION: Send one batch through the production client.
+0046 | const firstWorker = instances.at(-1); // Inspect the worker created lazily for that batch.           | EXPLANATION: Inspect the worker created lazily for that batch.
+0047 | assert.equal(firstWorker.url, "/ai-worker.js"); // Python must run in the dedicated worker URL.      | EXPLANATION: Python must run in the dedicated worker URL.
+0048 | assert.equal(firstWorker.options.type, "module"); // Pyodide's module loader needs module workers.   | EXPLANATION: Pyodide's module loader needs module workers.
+0049 | assert.deepEqual(firstWorker.messages[0].payload, {                                                  | EXPLANATION: Call the displayed object's method as part of the ai-worker.test module.
+0050 |   grid: map,                                                                                         | EXPLANATION: Continue the surrounding the ai-worker.test module definition; read this line together with its enclosing function.
+0051 |   requests,                                                                                          | EXPLANATION: Continue the surrounding the ai-worker.test module definition; read this line together with its enclosing function.
+0052 |   algorithm: "astar",                                                                                | EXPLANATION: Continue the surrounding the ai-worker.test module definition; read this line together with its enclosing function.
+0053 | }); // Never silently change the user's algorithm or endpoints.                                      | EXPLANATION: Never silently change the user's algorithm or endpoints.
+0054 | firstWorker.reply([result]); // Resolve the batch using the message envelope.                        | EXPLANATION: Resolve the batch using the message envelope.
+0055 | assert.deepEqual(await first, [result]); // Preserve every standardized metric on delivery.          | EXPLANATION: Preserve every standardized metric on delivery.
+0056 | assert.deepEqual(await paths(map, [], "astar"), []); // Empty waves need no worker message.          | EXPLANATION: Empty waves need no worker message.
+0057 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0058 | const malformed = paths(map, requests, "bfs"); // A malformed reply must not reach zombie motion.    | EXPLANATION: A malformed reply must not reach zombie motion.
+0059 | const malformedRejected = assert.rejects(malformed, /invalid search response/); // Attach the rejection handler before replying. | EXPLANATION: Attach the rejection handler before replying.
+0060 | firstWorker.reply([]); // The reply has fewer results than requested.                                | EXPLANATION: The reply has fewer results than requested.
+0061 | await malformedRejected; // Confirm the promise settles with a readable error.                       | EXPLANATION: Confirm the promise settles with a readable error.
+0062 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0063 | const searchFailure = paths(map, requests, "ucs"); // Python may report a controlled exception.      | EXPLANATION: Python may report a controlled exception.
+0064 | const searchRejected = assert.rejects(searchFailure, /Invalid map/); // Preserve that explanation for the HUD. | EXPLANATION: Preserve that explanation for the HUD.
+0065 | firstWorker.onmessage({                                                                              | EXPLANATION: Call the displayed object's method as part of the ai-worker.test module.
+0066 |   data: { id: firstWorker.messages.at(-1).id, error: "Invalid map" },                                | EXPLANATION: Call the displayed object's method as part of the ai-worker.test module.
+0067 | }); // Emulate a Python exception, not a transport crash.                                            | EXPLANATION: Emulate a Python exception, not a transport crash.
+0068 | await searchRejected; // A rejected search must still clear its timeout.                             | EXPLANATION: A rejected search must still clear its timeout.
+0069 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0070 | const waitingA = paths(map, requests, "astar"); // Multiple requests can wait on the same interpreter. | EXPLANATION: Multiple requests can wait on the same interpreter.
+0071 | const waitingB = paths(map, requests, "greedy"); // A worker crash affects the entire queue.         | EXPLANATION: A worker crash affects the entire queue.
+0072 | const crashedA = assert.rejects(waitingA, /could not start/); // Attach both handlers before the crash. | EXPLANATION: Attach both handlers before the crash.
+0073 | const crashedB = assert.rejects(waitingB, /could not start/); // Every queued promise must settle.   | EXPLANATION: Every queued promise must settle.
+0074 | firstWorker.onerror({ preventDefault() {} }); // Emulate a browser worker loading or runtime failure. | EXPLANATION: Emulate a browser worker loading or runtime failure.
+0075 | await Promise.all([crashedA, crashedB]); // No caller should remain permanently busy.                | EXPLANATION: No caller should remain permanently busy.
+0076 | assert.ok(firstWorker.terminated); // Failed workers must not be reused.                             | EXPLANATION: Failed workers must not be reused.
+0077 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0078 | resetAI(); // A deliberate Retry clears automatic backoff.                                           | EXPLANATION: A deliberate Retry clears automatic backoff.
+0079 | const recovered = paths(map, requests, "astar"); // A fresh request should be possible after failure. | EXPLANATION: A fresh request should be possible after failure.
+0080 | const replacement = instances.at(-1); // Recovery creates a new transport instance.                  | EXPLANATION: Recovery creates a new transport instance.
+0081 | assert.notEqual(replacement, firstWorker); // Do not keep a permanently failed runtime.              | EXPLANATION: Do not keep a permanently failed runtime.
+0082 | firstWorker.reply([result]); // A late message from the old worker must be ignored.                  | EXPLANATION: A late message from the old worker must be ignored.
+0083 | replacement.reply([result]); // Only the replacement worker may complete this request.               | EXPLANATION: Only the replacement worker may complete this request.
+0084 | assert.deepEqual(await recovered, [result]); // Confirm successful recovery.                         | EXPLANATION: Confirm successful recovery.
+0085 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0086 | const timedOut = paths(map, requests, "astar", { timeoutMs: 10 }); // Use a short test-only deadline instead of waiting ninety seconds. | EXPLANATION: Use a short test-only deadline instead of waiting ninety seconds.
+0087 | await assert.rejects(timedOut, /timed out/); // Lost responses must never hang forever.              | EXPLANATION: Lost responses must never hang forever.
+0088 | assert.ok(replacement.terminated); // A hung queue is discarded before retry.                        | EXPLANATION: A hung queue is discarded before retry.
+0089 | resetAI(); // Release timers and fake workers before the Node process exits.                         | EXPLANATION: Release timers and fake workers before the Node process exits.
+0090 | await assert.rejects(                                                                                | EXPLANATION: Call the displayed object's method as part of the ai-worker.test module.
+0091 |   paths(map, requests, "astar", { timeoutMs: NaN }),                                                 | EXPLANATION: Continue the surrounding the ai-worker.test module definition; read this line together with its enclosing function.
+0092 |   /positive finite/,                                                                                 | EXPLANATION: Continue the surrounding the ai-worker.test module definition; read this line together with its enclosing function.
+0093 | ); // Reject invalid configuration instead of creating a broken timer.                               | EXPLANATION: Reject invalid configuration instead of creating a broken timer.
+0094 | console.log(                                                                                         | EXPLANATION: Call the displayed object's method as part of the ai-worker.test module.
+0095 |   "AI protocol, malformed response, Python error, crash, late message, timeout and retry checks passed", | EXPLANATION: Continue the surrounding the ai-worker.test module definition; read this line together with its enclosing function.
+0096 | ); // Report only the checks actually executed.                                                      | EXPLANATION: Report only the checks actually executed.

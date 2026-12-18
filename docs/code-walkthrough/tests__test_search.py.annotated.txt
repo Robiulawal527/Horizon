@@ -1,0 +1,93 @@
+SOURCE: tests/test_search.py
+SHA256: fbd18e5303242aed89f9c59a68c777ca884c9753d18e1a44424df40260345143
+PURPOSE: the test search module
+STUDY COPY ONLY — open the original source to run or edit the project.
+
+0001 | """Search correctness tests run without starting React, Three.js or Pyodide."""                      | EXPLANATION: Continue the surrounding the test search module definition; read this line together with its enclosing function.
+0002 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0003 | import json  # Exercise the exact JSON contract used by the browser worker.                          | EXPLANATION: Exercise the exact JSON contract used by the browser worker.
+0004 | import random  # Reproducible randomized graph cases broaden optimality checks.                      | EXPLANATION: Reproducible randomized graph cases broaden optimality checks.
+0005 | import pytest  # Parameterization reuses the same correctness contract for each algorithm.           | EXPLANATION: Parameterization reuses the same correctness contract for each algorithm.
+0006 | from public.python.ai import batch_json, neighbors, reconstruct_path, search  # Import the actual production Python source. | EXPLANATION: Import the actual production Python source.
+0007 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0008 | ALGORITHMS = ['bfs', 'dfs', 'ucs', 'greedy', 'astar']  # DFS shares the result format too.           | EXPLANATION: DFS shares the result format too.
+0009 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0010 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0011 | @pytest.mark.parametrize('algorithm', ALGORITHMS)                                                    | EXPLANATION: Attach the displayed decorator, such as repeated test inputs, to the following Python definition.
+0012 | def test_valid_path_and_metrics(algorithm):                                                          | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0013 |     grid = [[1, 1, 1], [1, 0, 4], [1, 1, 1]]  # A wall forces a real detour.                         | EXPLANATION: A wall forces a real detour.
+0014 |     result = search(grid, [0, 0], [2, 2], algorithm)  # Run the chosen production algorithm.         | EXPLANATION: Run the chosen production algorithm.
+0015 |     assert result.success and result.path[0] == (0, 0) and result.path[-1] == (2, 2)  # Endpoints must be preserved. | EXPLANATION: Endpoints must be preserved.
+0016 |     assert all(b in neighbors(grid, a) for a, b in zip(result.path, result.path[1:]))  # Every transition is legal and cardinal. | EXPLANATION: Every transition is legal and cardinal.
+0017 |     assert result.path_cost == sum(grid[r][c] for r, c in result.path[1:])  # All algorithms report actual entry costs. | EXPLANATION: All algorithms report actual entry costs.
+0018 |     assert result.path_length == len(result.path) - 1 and result.execution_time >= 0  # Length counts moves, timing is measured. | EXPLANATION: Length counts moves, timing is measured.
+0019 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0020 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0021 | @pytest.mark.parametrize('algorithm', ALGORITHMS)                                                    | EXPLANATION: Attach the displayed decorator, such as repeated test inputs, to the following Python definition.
+0022 | def test_edge_cases(algorithm):                                                                      | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0023 |     assert search([[1]], [0, 0], [0, 0], algorithm).path == [(0, 0)]  # No movement is a successful route. | EXPLANATION: No movement is a successful route.
+0024 |     cases = [([], [0, 0], [0, 0]), ([[0]], [0, 0], [0, 0]), ([[1, 0, 1]], [0, 0], [0, 2]), ([[1]], [-1, 0], [0, 0]), ([[1]], [0, 0], [3, 3])]  # Empty, blocked, unreachable and outside cases. | EXPLANATION: Empty, blocked, unreachable and outside cases.
+0025 |     for grid, start, goal in cases:  # The same failure contract applies to all search strategies.   | EXPLANATION: The same failure contract applies to all search strategies.
+0026 |         result = search(grid, start, goal, algorithm)  # This must not crash or invent a path.       | EXPLANATION: This must not crash or invent a path.
+0027 |         assert not result.success and result.path == [] and result.frontier == []  # Invalid/unreachable tasks expose no fabricated route. | EXPLANATION: Invalid/unreachable tasks expose no fabricated route.
+0028 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0029 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0030 | def test_weighted_optimality():                                                                      | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0031 |     grid = [[1, 6, 1], [1, 1, 1]]  # Two steps directly cost seven; a four-step detour costs four.   | EXPLANATION: Two steps directly cost seven; a four-step detour costs four.
+0032 |     assert search(grid, [0, 0], [0, 2], 'bfs').path_length == 2  # BFS is shortest in steps.         | EXPLANATION: BFS is shortest in steps.
+0033 |     assert search(grid, [0, 0], [0, 2], 'ucs').path_cost == 4  # UCS minimizes the weighted objective. | EXPLANATION: UCS minimizes the weighted objective.
+0034 |     assert search(grid, [0, 0], [0, 2], 'astar').path_cost == 4  # Admissible A* agrees with UCS.    | EXPLANATION: Admissible A* agrees with UCS.
+0035 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0036 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0037 | def test_random_astar_matches_ucs():                                                                 | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0038 |     rng = random.Random(27)  # A local seed makes failures reproducible.                             | EXPLANATION: A local seed makes failures reproducible.
+0039 |     for _ in range(50):  # Check many wall/weight arrangements, not just one convenient map.         | EXPLANATION: Check many wall/weight arrangements, not just one convenient map.
+0040 |         grid = [[rng.choice([0, 1, 1, 2, 4, 6]) for _ in range(12)] for _ in range(12)]  # Unlabeled graph test fixtures, never ML training records. | EXPLANATION: Unlabeled graph test fixtures, never ML training records.
+0041 |         grid[0][0] = grid[-1][-1] = 1  # Endpoints themselves must be walkable.                      | EXPLANATION: Endpoints themselves must be walkable.
+0042 |         astar = search(grid, [0, 0], [11, 11], 'astar')  # Run informed weighted search.             | EXPLANATION: Run informed weighted search.
+0043 |         ucs = search(grid, [0, 0], [11, 11], 'ucs')  # Independent zero-heuristic reference strategy. | EXPLANATION: Independent zero-heuristic reference strategy.
+0044 |         assert astar.success == ucs.success and astar.path_cost == ucs.path_cost  # They must agree on reachability and optimal cost. | EXPLANATION: They must agree on reachability and optimal cost.
+0045 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0046 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0047 | def test_fractional_cost_heuristic_is_scaled():                                                      | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0048 |     grid = [[1, 5, .1], [.1, .1, .1]]  # Minimum traversal cost is below one.                        | EXPLANATION: Minimum traversal cost is below one.
+0049 |     assert search(grid, [0, 0], [0, 2], 'astar').path_cost == pytest.approx(.4)  # Raw unscaled Manhattan would not be admissible here. | EXPLANATION: Raw unscaled Manhattan would not be admissible here.
+0050 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0051 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0052 | def test_dynamic_barricade():                                                                        | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0053 |     grid = [[1, 1, 1], [1, 1, 1]]  # The top row initially provides the direct route.                | EXPLANATION: The top row initially provides the direct route.
+0054 |     assert search(grid, [0, 0], [0, 2]).path_length == 2  # Establish the pre-change route.          | EXPLANATION: Establish the pre-change route.
+0055 |     grid[0][1] = 0  # The environment changes between requests.                                      | EXPLANATION: The environment changes between requests.
+0056 |     assert search(grid, [0, 0], [0, 2]).path_length == 4  # A fresh search must honor the new obstacle. | EXPLANATION: A fresh search must honor the new obstacle.
+0057 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0058 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0059 | def test_dfs_connectivity():                                                                         | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0060 |     assert search([[1, 0, 1], [1, 1, 1]], [0, 0], [0, 2], 'dfs').success  # DFS is useful for reachability without shortest-path promises. | EXPLANATION: DFS is useful for reachability without shortest-path promises.
+0061 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0062 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0063 | def test_reconstruction():                                                                           | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0064 |     parent = {(0, 0): None, (0, 1): (0, 0), (1, 1): (0, 1)}  # A known predecessor chain.            | EXPLANATION: A known predecessor chain.
+0065 |     assert reconstruct_path(parent, (1, 1)) == [(0, 0), (0, 1), (1, 1)]  # Reconstruction must reverse the chain exactly. | EXPLANATION: Reconstruction must reverse the chain exactly.
+0066 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0067 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0068 | def test_worker_protocol_preserves_request_order():                                                  | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0069 |     payload = {'grid': [[1, 1]], 'requests': [{'start': [0, 0], 'goal': [0, 1]}, {'start': [0, 1], 'goal': [0, 0]}], 'algorithm': 'astar'}  # Two different zombies share one message. | EXPLANATION: Two different zombies share one message.
+0070 |     results = json.loads(batch_json(json.dumps(payload)))  # Exercise JSON decode, search, dataclass conversion and encode. | EXPLANATION: Exercise JSON decode, search, dataclass conversion and encode.
+0071 |     assert results[0]['path'] == [[0, 0], [0, 1]] and results[1]['path'] == [[0, 1], [0, 0]]  # Correlation depends on stable request order. | EXPLANATION: Correlation depends on stable request order.
+0072 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0073 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0074 | @pytest.mark.parametrize('position', [None, [], [0], [0, 0, 0], [.5, 0], [True, 0], '00'])           | EXPLANATION: Attach the displayed decorator, such as repeated test inputs, to the following Python definition.
+0075 | def test_malformed_endpoints_are_failed_searches(position):                                          | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0076 |     result = search([[1]], position, [0, 0])  # Browser/network input is not assumed valid.          | EXPLANATION: Browser/network input is not assumed valid.
+0077 |     assert not result.success and result.nodes_expanded == 0  # Invalid input does not enter the expansion loop. | EXPLANATION: Invalid input does not enter the expansion loop.
+0078 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0079 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0080 | @pytest.mark.parametrize('grid', [[[1], [1, 1]], [[float('nan')]], [[float('inf')]], [[-1]], [[True]], [[None]]]) | EXPLANATION: Attach the displayed decorator, such as repeated test inputs, to the following Python definition.
+0081 | def test_invalid_terrain_is_rejected(grid):                                                          | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0082 |     with pytest.raises(ValueError):  # Terrain errors are distinct from an ordinary unreachable goal. | EXPLANATION: Terrain errors are distinct from an ordinary unreachable goal.
+0083 |         search(grid, [0, 0], [0, 0])  # Do not allow broken numeric comparisons in the heap.         | EXPLANATION: Do not allow broken numeric comparisons in the heap.
+0084 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0085 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0086 | def test_unknown_algorithm_is_not_silently_replaced():                                               | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0087 |     with pytest.raises(ValueError):  # The selected method is part of the academic experiment.       | EXPLANATION: The selected method is part of the academic experiment.
+0088 |         search([[1]], [0, 0], [0, 0], 'unknown')  # A fallback would invalidate fair comparisons.    | EXPLANATION: A fallback would invalidate fair comparisons.

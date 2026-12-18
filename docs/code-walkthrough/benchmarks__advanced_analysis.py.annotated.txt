@@ -1,0 +1,43 @@
+SOURCE: benchmarks/advanced_analysis.py
+SHA256: 2558420fa3267685713d785842f48c2eed8533fa0b396b34abe4d590ed2d98ed
+PURPOSE: the advanced analysis module
+STUDY COPY ONLY — open the original source to run or edit the project.
+
+0001 | """Measure local search/clustering on explicit unlabelled spatial experiments."""                    | EXPLANATION: Continue the surrounding the advanced analysis module definition; read this line together with its enclosing function.
+0002 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0003 | import json  # Save actual objective/cluster results.                                                | EXPLANATION: Save actual objective/cluster results.
+0004 | from pathlib import Path  # Create output folders in a fresh checkout.                               | EXPLANATION: Create output folders in a fresh checkout.
+0005 | from python.advanced import cluster_zombies, hill_climb  # Execute real optional lab algorithms.     | EXPLANATION: Execute real optional lab algorithms.
+0006 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0007 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0008 | def run():                                                                                           | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0009 |     import matplotlib  # Load the plotting extension only when requested.                            | EXPLANATION: Load the plotting extension only when requested.
+0010 |     matplotlib.use('Agg')  # No display server is required.                                          | EXPLANATION: No display server is required.
+0011 |     import matplotlib.pyplot as plt  # Standalone figures are suitable for the academic report.      | EXPLANATION: Standalone figures are suitable for the academic report.
+0012 |     points = [(18, column) for column in range(2, 19, 2)] + [(row, 18) for row in range(2, 18, 2)]  # Explicit spatial fixture, not collected gameplay or supervised training data. | EXPLANATION: Explicit spatial fixture, not collected gameplay or supervised training data.
+0013 |     grid = [[1] * 20 for _ in range(20)]  # A simple known objective landscape for the demonstration. | EXPLANATION: A simple known objective landscape for the demonstration.
+0014 |     hill = hill_climb(grid, (18, 18), (2, 2), points)  # Record actual accepted local improvements.  | EXPLANATION: Record actual accepted local improvements.
+0015 |     clusters = [{'k': k, **cluster_zombies(points, k)} for k in range(2, 6)]  # Compare the documented K=2…5 settings on the same observations. | EXPLANATION: Compare the documented K=2…5 settings on the same observations.
+0016 |     destination = Path('results/charts')  # Keep PNGs beside the native search plots.                | EXPLANATION: Keep PNGs beside the native search plots.
+0017 |     destination.mkdir(parents=True, exist_ok=True)  # Do not assume search charts were generated first. | EXPLANATION: Do not assume search charts were generated first.
+0018 |     report = {'source': 'Explicit unlabelled spatial experiment, not gameplay or supervised training data', 'hill_climbing': hill, 'clustering': clusters}  # Provenance is explicit. | EXPLANATION: Provenance is explicit.
+0019 |     Path('results/advanced.json').write_text(json.dumps(report, indent=2), encoding='utf-8')  # Export only computed results. | EXPLANATION: Export only computed results.
+0020 |     figure, axis = plt.subplots()  # One convergence plot for the local objective.                   | EXPLANATION: One convergence plot for the local objective.
+0021 |     axis.plot(hill['history'], marker='o')  # Include the initial score and each accepted improvement. | EXPLANATION: Include the initial score and each accepted improvement.
+0022 |     axis.set(xlabel='Accepted iteration', ylabel='Local objective', title='Measured hill-climbing convergence')  # Do not call this a global optimum. | EXPLANATION: Do not call this a global optimum.
+0023 |     figure.tight_layout()  # Keep labels visible in the export.                                      | EXPLANATION: Keep labels visible in the export.
+0024 |     figure.savefig(destination / 'hill_climbing.png', dpi=160)  # Save a report-ready artifact.      | EXPLANATION: Save a report-ready artifact.
+0025 |     plt.close(figure)  # Free plot resources.                                                        | EXPLANATION: Free plot resources.
+0026 |     result = clusters[1]  # K=3 is the chosen spatial visualization, not a universal best K.         | EXPLANATION: K=3 is the chosen spatial visualization, not a universal best K.
+0027 |     figure, axis = plt.subplots()  # A separate plot shows cluster assignments and means.            | EXPLANATION: A separate plot shows cluster assignments and means.
+0028 |     axis.scatter([p[1] for p in points], [p[0] for p in points], c=result['labels'], cmap='Set2')  # x=column, y=row is consistent with the world conversion. | EXPLANATION: x=column, y=row is consistent with the world conversion.
+0029 |     axis.scatter([p[1] for p in result['centroids']], [p[0] for p in result['centroids']], marker='x', c='black', s=100)  # Mark actual fitted centroids. | EXPLANATION: Mark actual fitted centroids.
+0030 |     axis.set(xlabel='Column', ylabel='Row', title='K-Means spatial experiment · K=3')  # State that this is an unlabelled spatial experiment. | EXPLANATION: State that this is an unlabelled spatial experiment.
+0031 |     figure.tight_layout()  # Avoid cropping axes.                                                    | EXPLANATION: Avoid cropping axes.
+0032 |     figure.savefig(destination / 'clustering.png', dpi=160)  # Export the observed assignments.      | EXPLANATION: Export the observed assignments.
+0033 |     plt.close(figure)  # No plot windows remain open.                                                | EXPLANATION: No plot windows remain open.
+0034 |     print('Exported actual hill-climbing and clustering measurements')  # A claim made only after execution succeeds. | EXPLANATION: A claim made only after execution succeeds.
+0035 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0036 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0037 | if __name__ == '__main__':                                                                           | EXPLANATION: Choose behavior according to the displayed condition; only the matching branch runs.
+0038 |     run()  # Run this optional demonstration explicitly, not during game startup.                    | EXPLANATION: Run this optional demonstration explicitly, not during game startup.

@@ -1,0 +1,69 @@
+SOURCE: scripts/serve.mjs
+SHA256: 14e0c6d65522e4517f0a19f2a91da1c107764842f998ebaa3b6475b2130ba5e9
+PURPOSE: the serve module
+STUDY COPY ONLY — open the original source to run or edit the project.
+
+0001 | // Serve Next's static export using Node; players do not need a Python installation.                 | EXPLANATION: Explanatory comment; it does not execute as game logic.
+0002 | import { createServer } from "node:http"; // Use the standard HTTP server instead of another dependency. | EXPLANATION: Use the standard HTTP server instead of another dependency.
+0003 | import { readFile, stat } from "node:fs/promises"; // Resolve requested files asynchronously.        | EXPLANATION: Resolve requested files asynchronously.
+0004 | import { resolve, extname, sep } from "node:path"; // Keep requests inside the generated output directory. | EXPLANATION: Keep requests inside the generated output directory.
+0005 | const root = resolve("out"); // The production build writes all public assets here.                  | EXPLANATION: The production build writes all public assets here.
+0006 | const port = Number(process.env.PORT || 3000); // Allow a local preview to choose another port.      | EXPLANATION: Allow a local preview to choose another port.
+0007 | const host = process.env.HOST || "127.0.0.1"; // Local previews listen only on loopback by default.  | EXPLANATION: Local previews listen only on loopback by default.
+0008 | const types = {                                                                                      | EXPLANATION: Create the named local value or reference for the serve module.
+0009 |   ".html": "text/html; charset=utf-8",                                                               | EXPLANATION: Set the displayed field or configuration value used by the serve module.
+0010 |   ".js": "text/javascript; charset=utf-8",                                                           | EXPLANATION: Set the displayed field or configuration value used by the serve module.
+0011 |   ".mjs": "text/javascript; charset=utf-8",                                                          | EXPLANATION: Set the displayed field or configuration value used by the serve module.
+0012 |   ".css": "text/css; charset=utf-8",                                                                 | EXPLANATION: Set the displayed field or configuration value used by the serve module.
+0013 |   ".json": "application/json",                                                                       | EXPLANATION: Continue the surrounding the serve module definition; read this line together with its enclosing function.
+0014 |   ".py": "text/plain; charset=utf-8",                                                                | EXPLANATION: Set the displayed field or configuration value used by the serve module.
+0015 |   ".csv": "text/csv",                                                                                | EXPLANATION: Continue the surrounding the serve module definition; read this line together with its enclosing function.
+0016 |   ".png": "image/png",                                                                               | EXPLANATION: Continue the surrounding the serve module definition; read this line together with its enclosing function.
+0017 |   ".jpg": "image/jpeg",                                                                              | EXPLANATION: Continue the surrounding the serve module definition; read this line together with its enclosing function.
+0018 |   ".svg": "image/svg+xml",                                                                           | EXPLANATION: Continue the surrounding the serve module definition; read this line together with its enclosing function.
+0019 |   ".woff2": "font/woff2",                                                                            | EXPLANATION: Continue the surrounding the serve module definition; read this line together with its enclosing function.
+0020 |   ".wasm": "application/wasm",                                                                       | EXPLANATION: Continue the surrounding the serve module definition; read this line together with its enclosing function.
+0021 | }; // Browsers require correct script and WebAssembly MIME types.                                    | EXPLANATION: Browsers require correct script and WebAssembly MIME types.
+0022 | if (!Number.isInteger(port) || port < 1 || port > 65535)                                             | EXPLANATION: Choose behavior according to the displayed condition; only the matching branch runs.
+0023 |   throw new Error("PORT must be an integer between 1 and 65535"); // Reject an invalid configuration early. | EXPLANATION: Reject an invalid configuration early.
+0024 | const server = createServer(async (request, response) => {                                           | EXPLANATION: Create the named local value or reference for the serve module.
+0025 |   if (!["GET", "HEAD"].includes(request.method || "")) {                                             | EXPLANATION: Choose behavior according to the displayed condition; only the matching branch runs.
+0026 |     response.writeHead(405);                                                                         | EXPLANATION: Call the displayed object's method as part of the serve module.
+0027 |     response.end();                                                                                  | EXPLANATION: Call the displayed object's method as part of the serve module.
+0028 |     return;                                                                                          | EXPLANATION: Return the computed value or rendered view to the caller.
+0029 |   } // Static hosting never accepts data writes.                                                     | EXPLANATION: Static hosting never accepts data writes.
+0030 |   try {                                                                                              | EXPLANATION: Handle a recoverable failure and perform the indicated error or cleanup behavior.
+0031 |     const pathname = decodeURIComponent(                                                             | EXPLANATION: Create the named local value or reference for the serve module.
+0032 |       new URL(request.url || "/", "http://localhost").pathname,                                      | EXPLANATION: Call the displayed object's method as part of the serve module.
+0033 |     ); // Ignore query strings while decoding the requested path.                                    | EXPLANATION: Ignore query strings while decoding the requested path.
+0034 |     if (pathname.includes("\0") || pathname.includes("\\")) {                                        | EXPLANATION: Choose behavior according to the displayed condition; only the matching branch runs.
+0035 |       response.writeHead(400);                                                                       | EXPLANATION: Call the displayed object's method as part of the serve module.
+0036 |       response.end("Invalid path");                                                                  | EXPLANATION: Call the displayed object's method as part of the serve module.
+0037 |       return;                                                                                        | EXPLANATION: Return the computed value or rendered view to the caller.
+0038 |     } // Reject ambiguous filesystem input.                                                          | EXPLANATION: Reject ambiguous filesystem input.
+0039 |     let filename = resolve(root, "." + pathname); // Convert a URL into an absolute candidate file.  | EXPLANATION: Convert a URL into an absolute candidate file.
+0040 |     if (!filename.startsWith(root + sep) && filename !== root) {                                     | EXPLANATION: Choose behavior according to the displayed condition; only the matching branch runs.
+0041 |       response.writeHead(403);                                                                       | EXPLANATION: Call the displayed object's method as part of the serve module.
+0042 |       response.end("Forbidden");                                                                     | EXPLANATION: Call the displayed object's method as part of the serve module.
+0043 |       return;                                                                                        | EXPLANATION: Return the computed value or rendered view to the caller.
+0044 |     } // Never read source files or credentials outside out.                                         | EXPLANATION: Never read source files or credentials outside out.
+0045 |     const info = await stat(filename); // Check whether this request refers to a file or directory.  | EXPLANATION: Check whether this request refers to a file or directory.
+0046 |     if (info.isDirectory()) filename = resolve(filename, "index.html"); // Serve the exported route entry inside a directory. | EXPLANATION: Serve the exported route entry inside a directory.
+0047 |     const body = await readFile(filename); // Read only the selected generated asset.                | EXPLANATION: Read only the selected generated asset.
+0048 |     response.writeHead(200, {                                                                        | EXPLANATION: Call the displayed object's method as part of the serve module.
+0049 |       "Content-Type": types[extname(filename)] || "application/octet-stream",                        | EXPLANATION: Continue the surrounding the serve module definition; read this line together with its enclosing function.
+0050 |       "Cache-Control": pathname.startsWith("/_next/static/")                                         | EXPLANATION: Call the displayed object's method as part of the serve module.
+0051 |         ? "public, max-age=31536000, immutable"                                                      | EXPLANATION: Set the displayed field or configuration value used by the serve module.
+0052 |         : "no-cache",                                                                                | EXPLANATION: Continue the surrounding the serve module definition; read this line together with its enclosing function.
+0053 |       "X-Content-Type-Options": "nosniff",                                                           | EXPLANATION: Continue the surrounding the serve module definition; read this line together with its enclosing function.
+0054 |     }); // Fingerprinted bundles can be cached; HTML should refresh after a deployment.              | EXPLANATION: Fingerprinted bundles can be cached; HTML should refresh after a deployment.
+0055 |     response.end(request.method === "HEAD" ? undefined : body); // HEAD returns the same headers without the asset bytes. | EXPLANATION: HEAD returns the same headers without the asset bytes.
+0056 |   } catch (error) {                                                                                  | EXPLANATION: Continue the surrounding the serve module definition; read this line together with its enclosing function.
+0057 |     const status = error instanceof URIError ? 400 : 404; // Invalid URL escaping differs from a missing file. | EXPLANATION: Invalid URL escaping differs from a missing file.
+0058 |     response.writeHead(status, { "Content-Type": "text/plain" }); // Avoid leaking a local absolute path or stack trace. | EXPLANATION: Avoid leaking a local absolute path or stack trace.
+0059 |     response.end(status === 400 ? "Invalid URL" : "Not found"); // Return a small actionable response. | EXPLANATION: Return a small actionable response.
+0060 |   }                                                                                                  | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.
+0061 | });                                                                                                  | EXPLANATION: Continue the surrounding the serve module definition; read this line together with its enclosing function.
+0062 | server.listen(port, host, () =>                                                                      | EXPLANATION: Set the displayed field or configuration value used by the serve module.
+0063 |   console.log(`DEADZONE preview: http://${host}:${port}`),                                           | EXPLANATION: Call the displayed object's method as part of the serve module.
+0064 | ); // Print the actual local URL for verification.                                                   | EXPLANATION: Print the actual local URL for verification.

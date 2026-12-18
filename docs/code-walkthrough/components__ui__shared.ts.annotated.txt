@@ -1,0 +1,48 @@
+SOURCE: components/ui/shared.ts
+SHA256: 39daefc9aad926bb1e16a21fb7a5c66f3dbf06c5e4034de93a964862a744f27b
+PURPOSE: the shared module
+STUDY COPY ONLY — open the original source to run or edit the project.
+
+0001 | import type { Algorithm } from "@/lib/ai"; // Reuse the worker's algorithm names.                    | EXPLANATION: Reuse the worker's algorithm names.
+0002 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0003 | export const ALGORITHMS: Algorithm[] = ["astar", "bfs", "ucs", "greedy", "dfs"]; // DFS is available as an exploration demonstration. | EXPLANATION: DFS is available as an exploration demonstration.
+0004 | export const COMPARISON_ALGORITHMS = ALGORITHMS.slice(0, 4); // Compare the four primary course algorithms fairly. | EXPLANATION: Compare the four primary course algorithms fairly.
+0005 | export const ALGORITHM_NAMES: Record<Algorithm, string> = {                                          | EXPLANATION: Set the displayed field or configuration value used by the shared module.
+0006 |   astar: "A* Search",                                                                                | EXPLANATION: Continue the surrounding the shared module definition; read this line together with its enclosing function.
+0007 |   bfs: "Breadth-First Search",                                                                       | EXPLANATION: Continue the surrounding the shared module definition; read this line together with its enclosing function.
+0008 |   ucs: "Uniform Cost Search",                                                                        | EXPLANATION: Continue the surrounding the shared module definition; read this line together with its enclosing function.
+0009 |   greedy: "Greedy Best-First",                                                                       | EXPLANATION: Continue the surrounding the shared module definition; read this line together with its enclosing function.
+0010 |   dfs: "Depth-First Search",                                                                         | EXPLANATION: Continue the surrounding the shared module definition; read this line together with its enclosing function.
+0011 | };                                                                                                   | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.
+0012 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0013 | /** Download browser-local results without uploading them to a server. */                            | EXPLANATION: Explanatory comment; it does not execute as game logic.
+0014 | export function downloadFile(                                                                        | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0015 |   data: string,                                                                                      | EXPLANATION: Continue the surrounding the shared module definition; read this line together with its enclosing function.
+0016 |   name: string,                                                                                      | EXPLANATION: Continue the surrounding the shared module definition; read this line together with its enclosing function.
+0017 |   type = "text/csv",                                                                                 | EXPLANATION: Describe a TypeScript data shape; this type is checked during development, not executed.
+0018 | ): void {                                                                                            | EXPLANATION: Continue the surrounding the shared module definition; read this line together with its enclosing function.
+0019 |   const url = URL.createObjectURL(new Blob([data], { type })); // Convert the text into a downloadable file. | EXPLANATION: Convert the text into a downloadable file.
+0020 |   const link = document.createElement("a"); // A temporary anchor starts the normal browser download. | EXPLANATION: A temporary anchor starts the normal browser download.
+0021 |   link.href = url;                                                                                   | EXPLANATION: Set the displayed field or configuration value used by the shared module.
+0022 |   link.download = name;                                                                              | EXPLANATION: Set the displayed field or configuration value used by the shared module.
+0023 |   link.click();                                                                                      | EXPLANATION: Call the displayed object's method as part of the shared module.
+0024 |   window.setTimeout(() => URL.revokeObjectURL(url), 1000); // Release the temporary URL after the browser has used it. | EXPLANATION: Release the temporary URL after the browser has used it.
+0025 | }                                                                                                    | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.
+0026 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0027 | /** Storage can be unavailable in private browsing, full disks, or restricted frames. */             | EXPLANATION: Explanatory comment; it does not execute as game logic.
+0028 | export function readLocalJSON<T>(key: string, fallback: T): T {                                      | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0029 |   try {                                                                                              | EXPLANATION: Handle a recoverable failure and perform the indicated error or cleanup behavior.
+0030 |     return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; // Use the fallback when no value exists. | EXPLANATION: Use the fallback when no value exists.
+0031 |   } catch {                                                                                          | EXPLANATION: Continue the surrounding the shared module definition; read this line together with its enclosing function.
+0032 |     return fallback; // Malformed or inaccessible data must never crash the game.                    | EXPLANATION: Malformed or inaccessible data must never crash the game.
+0033 |   }                                                                                                  | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.
+0034 | }                                                                                                    | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.
+0035 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0036 | export function writeLocalJSON(key: string, value: unknown): boolean {                               | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0037 |   try {                                                                                              | EXPLANATION: Handle a recoverable failure and perform the indicated error or cleanup behavior.
+0038 |     localStorage.setItem(key, JSON.stringify(value)); // Save only to this browser and device.       | EXPLANATION: Save only to this browser and device.
+0039 |     return true;                                                                                     | EXPLANATION: Return the computed value or rendered view to the caller.
+0040 |   } catch {                                                                                          | EXPLANATION: Continue the surrounding the shared module definition; read this line together with its enclosing function.
+0041 |     return false; // The caller can show a clear non-blocking message.                               | EXPLANATION: The caller can show a clear non-blocking message.
+0042 |   }                                                                                                  | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.
+0043 | }                                                                                                    | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.

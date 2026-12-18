@@ -1,0 +1,65 @@
+SOURCE: benchmarks/benchmark_runner.py
+SHA256: b9f56b0e2be78364825cfdc2755ecdd68a93055899048c779cf0c990ec0f2b8e
+PURPOSE: the benchmark runner module
+STUDY COPY ONLY — open the original source to run or edit the project.
+
+0001 | """Native reproducible search benchmark: timing and tracemalloc runs are separate."""                | EXPLANATION: Continue the surrounding the benchmark runner module definition; read this line together with its enclosing function.
+0002 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0003 | import csv  # Export actual measurements in an inspectable format.                                   | EXPLANATION: Export actual measurements in an inspectable format.
+0004 | import hashlib  # Fingerprint inputs so result provenance is auditable.                              | EXPLANATION: Fingerprint inputs so result provenance is auditable.
+0005 | import json  # Save environment metadata beside the CSV.                                             | EXPLANATION: Save environment metadata beside the CSV.
+0006 | import platform  # Hardware/runtime context matters for timing comparisons.                          | EXPLANATION: Hardware/runtime context matters for timing comparisons.
+0007 | import random  # Seeded graph generation is not supervised ML data generation.                       | EXPLANATION: Seeded graph generation is not supervised ML data generation.
+0008 | import tracemalloc  # Trace Python allocation peaks in a separate instrumented pass.                 | EXPLANATION: Trace Python allocation peaks in a separate instrumented pass.
+0009 | from datetime import datetime, timezone  # Record when this actual experiment was run.               | EXPLANATION: Record when this actual experiment was run.
+0010 | from pathlib import Path  # Keep output location explicit and testable.                              | EXPLANATION: Keep output location explicit and testable.
+0011 | from public.python.ai import search  # Benchmark the same source used in the browser worker.         | EXPLANATION: Benchmark the same source used in the browser worker.
+0012 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0013 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0014 | def problems(seed=17):                                                                               | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0015 |     rng = random.Random(seed)  # Local RNG avoids accidental global-state dependence.                | EXPLANATION: Local RNG avoids accidental global-state dependence.
+0016 |     cases = []  # Exactly thirty fixed problems form one experiment.                                 | EXPLANATION: Exactly thirty fixed problems form one experiment.
+0017 |     for index in range(30):  # Thirty cases × four algorithms × three repeats = 360 timing rows.     | EXPLANATION: Thirty cases × four algorithms × three repeats = 360 timing rows.
+0018 |         size = (20, 40, 60, 100)[index % 4]  # Include the requested headless scalability sizes.     | EXPLANATION: Include the requested headless scalability sizes.
+0019 |         density = (.1, .2, .3)[index % 3]  # This is the pre-carving obstacle probability, not final measured density. | EXPLANATION: This is the pre-carving obstacle probability, not final measured density.
+0020 |         grid = [[0 if rng.random() < density else rng.choice([1, 1, 1, 2, 4, 6]) for _ in range(size)] for _ in range(size)]  # Generate unlabeled weighted graph problems. | EXPLANATION: Generate unlabeled weighted graph problems.
+0021 |         start, goal = (size // 4, size // 4), (3 * size // 4, 3 * size // 4)  # Interior endpoints avoid a trivial boundary-only route. | EXPLANATION: 4)  # Interior endpoints avoid a trivial boundary-only route.
+0022 |         for column in range(start[1], goal[1] + 1):  # Carve one feasible weighted horizontal corridor. | EXPLANATION: Carve one feasible weighted horizontal corridor.
+0023 |             grid[start[0]][column] = rng.choice([1, 2, 4])  # Preserve alternative path-cost trade-offs. | EXPLANATION: Preserve alternative path-cost trade-offs.
+0024 |         for row in range(start[0], goal[0] + 1):  # Connect the corridor vertically to the goal.     | EXPLANATION: Connect the corridor vertically to the goal.
+0025 |             grid[row][goal[1]] = rng.choice([1, 2, 4])  # The guaranteed route need not be cheapest or fewest-step. | EXPLANATION: The guaranteed route need not be cheapest or fewest-step.
+0026 |         grid[start[0]][start[1]] = grid[goal[0]][goal[1]] = 1  # Endpoints themselves are valid.     | EXPLANATION: Endpoints themselves are valid.
+0027 |         cases.append((grid, start, goal, density))  # All algorithms receive the exact same case object values. | EXPLANATION: All algorithms receive the exact same case object values.
+0028 |     return cases  # The seed reproduces these graph instances, not timing noise.                     | EXPLANATION: The seed reproduces these graph instances, not timing noise.
+0029 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0030 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0031 | def run(output_dir='results'):                                                                       | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0032 |     cases = problems()  # Generate one shared set before running any algorithm.                      | EXPLANATION: Generate one shared set before running any algorithm.
+0033 |     rows = []  # A row is appended only after an actual timed search executes.                       | EXPLANATION: A row is appended only after an actual timed search executes.
+0034 |     if tracemalloc.is_tracing():  # Do not accidentally reset another caller's allocation experiment. | EXPLANATION: Do not accidentally reset another caller's allocation experiment.
+0035 |         raise RuntimeError('Run this benchmark outside an existing tracemalloc session')  # Keep memory provenance unambiguous. | EXPLANATION: Keep memory provenance unambiguous.
+0036 |     for index, (grid, start, goal, density) in enumerate(cases):  # Iterate fixed problem order.     | EXPLANATION: Iterate fixed problem order.
+0037 |         for algorithm in ('bfs', 'ucs', 'greedy', 'astar'):  # Identical characteristics; only priority policy changes. | EXPLANATION: Identical characteristics; only priority policy changes.
+0038 |             tracemalloc.start()  # Begin the separate expensive memory pass.                         | EXPLANATION: Begin the separate expensive memory pass.
+0039 |             try:                                                                                     | EXPLANATION: Handle a recoverable failure and perform the indicated error or cleanup behavior.
+0040 |                 search(grid, start, goal, algorithm)  # This pass is NOT used for execution_time.    | EXPLANATION: This pass is NOT used for execution_time.
+0041 |                 _, peak = tracemalloc.get_traced_memory()  # Python traced peak bytes, not whole-process RSS. | EXPLANATION: Python traced peak bytes, not whole-process RSS.
+0042 |             finally:                                                                                 | EXPLANATION: Handle a recoverable failure and perform the indicated error or cleanup behavior.
+0043 |                 tracemalloc.stop()  # Ensure instrumentation is disabled even if a search fails.     | EXPLANATION: Ensure instrumentation is disabled even if a search fails.
+0044 |             for repetition in range(3):  # Three uninstrumented timing repetitions per case/method.  | EXPLANATION: Three uninstrumented timing repetitions per case/method.
+0045 |                 result = search(grid, start, goal, algorithm)  # Rendering and worker transfer are absent. | EXPLANATION: Rendering and worker transfer are absent.
+0046 |                 rows.append(dict(problem=index, algorithm=algorithm, rep=repetition, size=len(grid), density=density, execution_time=result.execution_time, nodes_expanded=result.nodes_expanded, path_length=result.path_length, path_cost=result.path_cost, peak_memory=peak, success=int(result.success)))  # Actual result fields only. | EXPLANATION: Actual result fields only.
+0047 |     destination = Path(output_dir)  # The caller can keep a new experiment separate from earlier evidence. | EXPLANATION: The caller can keep a new experiment separate from earlier evidence.
+0048 |     destination.mkdir(parents=True, exist_ok=True)  # Create the selected export directory.          | EXPLANATION: Create the selected export directory.
+0049 |     with (destination / 'search.csv').open('w', newline='', encoding='utf-8') as stream:  # Newline handling keeps CSV portable. | EXPLANATION: Newline handling keeps CSV portable.
+0050 |         writer = csv.DictWriter(stream, fieldnames=rows[0])  # Stable field order is shared with the browser reader. | EXPLANATION: Stable field order is shared with the browser reader.
+0051 |         writer.writeheader()  # Explain each CSV column.                                             | EXPLANATION: Explain each CSV column.
+0052 |         writer.writerows(rows)  # Never synthesize missing measurements.                             | EXPLANATION: Never synthesize missing measurements.
+0053 |     fingerprint = hashlib.sha256(json.dumps(cases, separators=(',', ':')).encode()).hexdigest()  # Tie evidence to exact map/cost/endpoint inputs. | EXPLANATION: Tie evidence to exact map/cost/endpoint inputs.
+0054 |     environment = {'measured_at_utc': datetime.now(timezone.utc).isoformat(), 'python': platform.python_version(), 'platform': platform.platform(), 'seed': 17, 'runs': len(rows), 'problem_sha256': fingerprint, 'memory': 'Separate instrumented run per problem/algorithm; bytes; repeated across its three timing rows'}  # State measurement limitations explicitly. | EXPLANATION: State measurement limitations explicitly.
+0055 |     (destination / 'environment.json').write_text(json.dumps(environment, indent=2), encoding='utf-8')  # Save genuine run provenance. | EXPLANATION: Save genuine run provenance.
+0056 |     return rows  # Tests/analysis can inspect actual measurements without parsing stdout.            | EXPLANATION: Tests/analysis can inspect actual measurements without parsing stdout.
+0057 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0058 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0059 | if __name__ == '__main__':                                                                           | EXPLANATION: Choose behavior according to the displayed condition; only the matching branch runs.
+0060 |     print(f'Exported {len(run())} measured runs')  # Report the actual completed row count.          | EXPLANATION: Report the actual completed row count.

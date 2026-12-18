@@ -1,0 +1,56 @@
+SOURCE: tests/server.test.mjs
+SHA256: 401b92520388be96b9f51db269004a6bdbf6c611ee9d5d03cf414c2c55b85511
+PURPOSE: the server.test module
+STUDY COPY ONLY — open the original source to run or edit the project.
+
+0001 | // Verify the actual static preview rather than assuming Next start supports static export.          | EXPLANATION: Explanatory comment; it does not execute as game logic.
+0002 | import assert from "node:assert/strict";                                                             | EXPLANATION: Import the named dependency used for the server.test module.
+0003 | import { spawn } from "node:child_process";                                                          | EXPLANATION: Import the named dependency used for the server.test module.
+0004 | const port = 43917;                                                                                  | EXPLANATION: Create the named local value or reference for the server.test module.
+0005 | const child = spawn(process.execPath, ["scripts/serve.mjs"], {                                       | EXPLANATION: Create the named local value or reference for the server.test module.
+0006 |   env: { ...process.env, PORT: String(port), HOST: "127.0.0.1" },                                    | EXPLANATION: Call the displayed object's method as part of the server.test module.
+0007 |   stdio: ["ignore", "pipe", "pipe"],                                                                 | EXPLANATION: Continue the surrounding the server.test module definition; read this line together with its enclosing function.
+0008 | });                                                                                                  | EXPLANATION: Continue the surrounding the server.test module definition; read this line together with its enclosing function.
+0009 | const base = `http://127.0.0.1:${port}`;                                                             | EXPLANATION: Create the named local value or reference for the server.test module.
+0010 | try {                                                                                                | EXPLANATION: Handle a recoverable failure and perform the indicated error or cleanup behavior.
+0011 |   let ready = false;                                                                                 | EXPLANATION: Create the named local value or reference for the server.test module.
+0012 |   for (let i = 0; i < 80; i++) {                                                                     | EXPLANATION: Repeat the following operation over the displayed items or while the condition remains true.
+0013 |     try {                                                                                            | EXPLANATION: Handle a recoverable failure and perform the indicated error or cleanup behavior.
+0014 |       const response = await fetch(base);                                                            | EXPLANATION: Create the named local value or reference for the server.test module.
+0015 |       if (response.ok) {                                                                             | EXPLANATION: Choose behavior according to the displayed condition; only the matching branch runs.
+0016 |         ready = true;                                                                                | EXPLANATION: Set the displayed field or configuration value used by the server.test module.
+0017 |         break;                                                                                       | EXPLANATION: Continue the surrounding the server.test module definition; read this line together with its enclosing function.
+0018 |       }                                                                                              | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.
+0019 |     } catch {                                                                                        | EXPLANATION: Continue the surrounding the server.test module definition; read this line together with its enclosing function.
+0020 |       /* Wait for the owned child to bind its port. */                                               | EXPLANATION: Explanatory comment; it does not execute as game logic.
+0021 |     }                                                                                                | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.
+0022 |     if (child.exitCode !== null)                                                                     | EXPLANATION: Choose behavior according to the displayed condition; only the matching branch runs.
+0023 |       throw new Error("Static server exited before it was ready");                                   | EXPLANATION: Report invalid input or a failed operation instead of silently inventing a result.
+0024 |     await new Promise((resolve) => setTimeout(resolve, 100));                                        | EXPLANATION: Set the displayed field or configuration value used by the server.test module.
+0025 |   }                                                                                                  | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.
+0026 |   assert.ok(ready, "Static export must serve successfully");                                         | EXPLANATION: Call the displayed object's method as part of the server.test module.
+0027 |   const index = await fetch(base);                                                                   | EXPLANATION: Create the named local value or reference for the server.test module.
+0028 |   assert.match(await index.text(), /DEADZONE/);                                                      | EXPLANATION: Call the displayed object's method as part of the server.test module.
+0029 |   const worker = await fetch(base + "/ai-worker.js");                                                | EXPLANATION: Create the named local value or reference for the server.test module.
+0030 |   assert.equal(worker.status, 200);                                                                  | EXPLANATION: Call the displayed object's method as part of the server.test module.
+0031 |   assert.match(worker.headers.get("content-type"), /javascript/);                                    | EXPLANATION: Call the displayed object's method as part of the server.test module.
+0032 |   const python = await fetch(base + "/python/ai.py");                                                | EXPLANATION: Create the named local value or reference for the server.test module.
+0033 |   assert.equal(python.status, 200);                                                                  | EXPLANATION: Call the displayed object's method as part of the server.test module.
+0034 |   assert.match(await python.text(), /def search/);                                                   | EXPLANATION: Call the displayed object's method as part of the server.test module.
+0035 |   const head = await fetch(base, { method: "HEAD" });                                                | EXPLANATION: Create the named local value or reference for the server.test module.
+0036 |   assert.equal(head.status, 200);                                                                    | EXPLANATION: Call the displayed object's method as part of the server.test module.
+0037 |   assert.equal(await head.text(), "");                                                               | EXPLANATION: Call the displayed object's method as part of the server.test module.
+0038 |   assert.equal((await fetch(base, { method: "POST" })).status, 405);                                 | EXPLANATION: Call the displayed object's method as part of the server.test module.
+0039 |   assert.equal((await fetch(base + "/%00")).status, 400);                                            | EXPLANATION: Call the displayed object's method as part of the server.test module.
+0040 |   assert.notEqual(                                                                                   | EXPLANATION: Call the displayed object's method as part of the server.test module.
+0041 |     (await fetch(base + "/%2e%2e/README.md")).status,                                                | EXPLANATION: Call the displayed object's method as part of the server.test module.
+0042 |     200,                                                                                             | EXPLANATION: Continue the surrounding the server.test module definition; read this line together with its enclosing function.
+0043 |     "Source files must not escape the out directory",                                                | EXPLANATION: Continue the surrounding the server.test module definition; read this line together with its enclosing function.
+0044 |   );                                                                                                 | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.
+0045 |   assert.equal((await fetch(base + "/missing-asset")).status, 404);                                  | EXPLANATION: Call the displayed object's method as part of the server.test module.
+0046 |   console.log(                                                                                       | EXPLANATION: Call the displayed object's method as part of the server.test module.
+0047 |     "Static release: HTML, worker MIME, Python asset, HEAD, write rejection and path boundaries passed.", | EXPLANATION: Continue the surrounding the server.test module definition; read this line together with its enclosing function.
+0048 |   );                                                                                                 | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.
+0049 | } finally {                                                                                          | EXPLANATION: Continue the surrounding the server.test module definition; read this line together with its enclosing function.
+0050 |   child.kill("SIGTERM");                                                                             | EXPLANATION: Call the displayed object's method as part of the server.test module.
+0051 | }                                                                                                    | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.

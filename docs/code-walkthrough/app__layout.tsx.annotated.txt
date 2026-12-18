@@ -1,0 +1,23 @@
+SOURCE: app/layout.tsx
+SHA256: 130414295af1a1f6dfa7aae886ca82752ff81ec51617023298760c08e79136e2
+PURPOSE: the layout module
+STUDY COPY ONLY — open the original source to run or edit the project.
+
+0001 | import "./globals.css";                                                                              | EXPLANATION: Import the named dependency used for the layout module.
+0002 | export const metadata = {                                                                            | EXPLANATION: Set the displayed field or configuration value used by the layout module.
+0003 |   title: "DEADZONE 3D AI | Intelligent Zombie Survival",                                             | EXPLANATION: Continue the surrounding the layout module definition; read this line together with its enclosing function.
+0004 |   description:                                                                                       | EXPLANATION: Continue the surrounding the layout module definition; read this line together with its enclosing function.
+0005 |     "A first-person survival game and classical AI laboratory. United International University.",    | EXPLANATION: Continue the surrounding the layout module definition; read this line together with its enclosing function.
+0006 | };                                                                                                   | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.
+0007 | export default function RootLayout({                                                                 | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0008 |   children,                                                                                          | EXPLANATION: Continue the surrounding the layout module definition; read this line together with its enclosing function.
+0009 | }: {                                                                                                 | EXPLANATION: Continue the surrounding the layout module definition; read this line together with its enclosing function.
+0010 |   children: React.ReactNode;                                                                         | EXPLANATION: Continue the surrounding the layout module definition; read this line together with its enclosing function.
+0011 | }) {                                                                                                 | EXPLANATION: Continue the surrounding the layout module definition; read this line together with its enclosing function.
+0012 |   return (                                                                                           | EXPLANATION: Return the computed value or rendered view to the caller.
+0013 |     <html lang="en">                                                                                 | EXPLANATION: Render a html element with the displayed properties.
+0014 |       {/* Browser extensions may add body attributes before hydration; child markup still uses normal checks. */} | EXPLANATION: Explanatory comment; it does not execute as game logic.
+0015 |       <body suppressHydrationWarning>{children}</body>                                               | EXPLANATION: Render a body element with the displayed properties.
+0016 |     </html>                                                                                          | EXPLANATION: Close the named JSX view or 3D object; this is rendering structure.
+0017 |   );                                                                                                 | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.
+0018 | }                                                                                                    | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.

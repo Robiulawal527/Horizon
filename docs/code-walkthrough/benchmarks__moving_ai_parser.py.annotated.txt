@@ -1,0 +1,53 @@
+SOURCE: benchmarks/moving_ai_parser.py
+SHA256: ef38aafbf385f707646efcfea0be66ce7109f01bc743b9994038d6c63fa04f01
+PURPOSE: the moving ai parser module
+STUDY COPY ONLY — open the original source to run or edit the project.
+
+0001 | """Moving AI octile files, interpreted with our documented cardinal movement rules."""               | EXPLANATION: Continue the surrounding the moving ai parser module definition; read this line together with its enclosing function.
+0002 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0003 | import math  # Scenario reference distances must be finite, even though they are unused.             | EXPLANATION: Scenario reference distances must be finite, even though they are unused.
+0004 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0005 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0006 | def parse_map(text):                                                                                 | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0007 |     lines = text.splitlines()  # Preserve map-row characters instead of stripping terrain data.      | EXPLANATION: Preserve map-row characters instead of stripping terrain data.
+0008 |     if len(lines) < 4 or lines[0].strip() != 'type octile' or lines[3].strip() != 'map':  # Check the supported format. | EXPLANATION: Check the supported format.
+0009 |         raise ValueError('Invalid map header')  # Unknown encodings require explicit interpretation. | EXPLANATION: Unknown encodings require explicit interpretation.
+0010 |     height_parts, width_parts = lines[1].split(), lines[2].split()  # Read named dimensions.         | EXPLANATION: Read named dimensions.
+0011 |     if len(height_parts) != 2 or height_parts[0] != 'height' or len(width_parts) != 2 or width_parts[0] != 'width': | EXPLANATION: Choose behavior according to the displayed condition; only the matching branch runs.
+0012 |         raise ValueError('Invalid map dimensions')  # Do not mistake another header field for a size. | EXPLANATION: Do not mistake another header field for a size.
+0013 |     try:                                                                                             | EXPLANATION: Handle a recoverable failure and perform the indicated error or cleanup behavior.
+0014 |         height, width = int(height_parts[1]), int(width_parts[1])  # Dimensions must be integers.    | EXPLANATION: Dimensions must be integers.
+0015 |     except ValueError as error:                                                                      | EXPLANATION: Handle a recoverable failure and perform the indicated error or cleanup behavior.
+0016 |         raise ValueError('Invalid map dimensions') from error  # Normalize a malformed numeric header. | EXPLANATION: Normalize a malformed numeric header.
+0017 |     body = lines[4:]  # Terrain starts after the four header lines.                                  | EXPLANATION: Terrain starts after the four header lines.
+0018 |     if height < 1 or width < 1 or len(body) != height or any(len(row) != width for row in body):  # Verify every dimension. | EXPLANATION: Verify every dimension.
+0019 |         raise ValueError('Map dimension mismatch')  # Empty/truncated/ragged imports are not valid maps. | EXPLANATION: Empty/truncated/ragged imports are not valid maps.
+0020 |     if any(character not in '.G@OTSW' for row in body for character in row):  # Standard map symbols only. | EXPLANATION: Standard map symbols only.
+0021 |         raise ValueError('Unsupported terrain')  # Custom benchmark sets need a separately documented mapping. | EXPLANATION: Custom benchmark sets need a separately documented mapping.
+0022 |     return [[1 if ch in '.G' else 2 if ch == 'S' else 0 for ch in row] for row in body]  # Roads/ground=1, swamp=2, other symbols blocked. | EXPLANATION: Roads/ground=1, swamp=2, other symbols blocked.
+0023 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0024 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0025 | def parse_scen(text):                                                                                | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0026 |     lines = text.splitlines()  # Scenarios are a header followed by fixed-width tabular rows.        | EXPLANATION: Scenarios are a header followed by fixed-width tabular rows.
+0027 |     if not lines or lines[0].split() not in (['version', '1'], ['version', '1.0']):  # Accept the supported version only. | EXPLANATION: Accept the supported version only.
+0028 |         raise ValueError('Invalid scenario header')  # An unknown version must not be silently guessed. | EXPLANATION: An unknown version must not be silently guessed.
+0029 |     scenarios = []  # Maintain file order for reproducible scenario selection.                       | EXPLANATION: Maintain file order for reproducible scenario selection.
+0030 |     for line in lines[1:]:  # The first line contains no pathfinding problem.                        | EXPLANATION: The first line contains no pathfinding problem.
+0031 |         if not line.strip():  # Blank trailing lines carry no scenario.                              | EXPLANATION: Blank trailing lines carry no scenario.
+0032 |             continue  # Ignore harmless blank lines.                                                 | EXPLANATION: Ignore harmless blank lines.
+0033 |         parts = line.split()  # Standard Moving AI names have no embedded whitespace.                | EXPLANATION: Standard Moving AI names have no embedded whitespace.
+0034 |         if len(parts) != 9:  # Bucket/map/width/height/startX/startY/goalX/goalY/reference.          | EXPLANATION: Bucket/map/width/height/startX/startY/goalX/goalY/reference.
+0035 |             raise ValueError('Invalid scenario')  # Prevent reading shifted/missing columns.         | EXPLANATION: Prevent reading shifted/missing columns.
+0036 |         try:                                                                                         | EXPLANATION: Handle a recoverable failure and perform the indicated error or cleanup behavior.
+0037 |             width, height = int(parts[2]), int(parts[3])  # Scenario dimensions must match the eventual map. | EXPLANATION: Scenario dimensions must match the eventual map.
+0038 |             start = (int(parts[5]), int(parts[4]))  # Convert source (x,y) into project (row,column). | EXPLANATION: Convert source (x,y) into project (row,column).
+0039 |             goal = (int(parts[7]), int(parts[6]))  # Apply the same conversion to the goal.          | EXPLANATION: Apply the same conversion to the goal.
+0040 |             reference = float(parts[8])  # Keep provenance but do not use octile distance as a cardinal reference. | EXPLANATION: Keep provenance but do not use octile distance as a cardinal reference.
+0041 |         except ValueError as error:                                                                  | EXPLANATION: Handle a recoverable failure and perform the indicated error or cleanup behavior.
+0042 |             raise ValueError('Invalid scenario numeric fields') from error  # Report malformed input clearly. | EXPLANATION: Report malformed input clearly.
+0043 |         if width < 1 or height < 1 or not math.isfinite(reference) or reference < 0:  # Reject meaningless dimensions/distances. | EXPLANATION: Reject meaningless dimensions/distances.
+0044 |             raise ValueError('Invalid scenario dimensions or reference distance')  # No incompatible reference comparison is performed. | EXPLANATION: No incompatible reference comparison is performed.
+0045 |         if any(not (0 <= p[0] < height and 0 <= p[1] < width) for p in (start, goal)):  # Endpoint coordinates must fit declared bounds. | EXPLANATION: Endpoint coordinates must fit declared bounds.
+0046 |             raise ValueError('Scenario endpoint outside map dimensions')  # A later caller must also check blocked terrain. | EXPLANATION: A later caller must also check blocked terrain.
+0047 |         scenarios.append({'map': parts[1], 'width': width, 'height': height, 'start': start, 'goal': goal, 'octile_reference_unused': reference})  # Return original reference explicitly marked unused. | EXPLANATION: Return original reference explicitly marked unused.
+0048 |     return scenarios  # Compute independent UCS cardinal reference costs when benchmarking imports.  | EXPLANATION: Compute independent UCS cardinal reference costs when benchmarking imports.
