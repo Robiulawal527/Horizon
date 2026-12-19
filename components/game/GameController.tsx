@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react"; // Refs keep held inputs between animation frames.
 import { useFrame, useThree } from "@react-three/fiber"; // The controller shares Three.js's render loop and camera.
 import { useGame } from "@/lib/store"; // Zustand holds the current mission and menu state.
-import { grid, cell } from "@/lib/world"; // Both physics and Python search use this same grid.
+import { grid, cell, evacuation } from "@/lib/world"; // Both physics and Python search use this same grid.
 import { paths } from "@/lib/ai"; // Search stays in Python; this function only sends asynchronous messages.
 import { interact, reload, shoot, tick } from "@/lib/simulation"; // Pure rules are separately tested without WebGL.
 import { weaponSound } from "@/lib/audio"; // Audio is optional and procedurally synthesized.
@@ -10,16 +10,23 @@ import { appendGameplay, completeGameplay } from "@/lib/persistence"; // Consent
 
 export default function GameController() {
   const { camera, gl } = useThree(); // Access the active first-person camera and canvas.
+  const showPaths = useGame((state) => state.showPaths);
   const keys = useRef(new Set<string>()); // Track pressed keys rather than relying on repeat events.
   const look = useRef({ x: 0, y: 0 }); // Coalesce high-rate pointer events into one authoritative aim update per rendered frame.
   const planning = useRef(false); // Permit at most one outstanding zombie batch from this controller.
   const lastPlan = useRef(-1); // Request the initial paths before the player starts moving.
+  const playerPlanning = useRef(false); // Optional extraction guidance shares the Python worker.
+  const lastPlayerRoute = useRef(""); // The static exit needs a new route only when the player's cell or algorithm changes.
   const alive = useRef(true); // Ignore asynchronous work after the controller unmounts.
   const lastPublish = useRef(0); // Refresh the HUD at a lower rate than the renderer.
   const lastSample = useRef(0); // Sample consenting gameplay once every five simulation seconds.
   const completed = useRef(false); // Terminal labels and outcomes are recorded once per run.
   const session = useRef(""); // A UUID separates observations belonging to different missions.
   const pointer = useRef({ down: false, button: 0, x: 0, y: 0, distance: 0 }); // Distinguish a click from a look drag.
+
+  useEffect(() => {
+    lastPlayerRoute.current = ""; // Toggling guidance while paused must also invalidate its cached request.
+  }, [showPaths]);
 
   useEffect(() => {
     alive.current = true; // React may remount effects during development checks.
@@ -220,6 +227,44 @@ export default function GameController() {
         .finally(() => {
           planning.current = false;
         }); // Always release the outstanding-batch guard.
+    }
+    const playerStart = cell(state.x, state.z);
+    const playerRouteKey = `${state.runId}:${state.algorithm}:${playerStart[0]},${playerStart[1]}`;
+    if (!state.showPaths) {
+      lastPlayerRoute.current = ""; // Enabling guidance later requests a fresh route.
+      if (state.playerPath.length) state.playerPath = [];
+    } else {
+      if (playerRouteKey !== lastPlayerRoute.current && state.playerPath.length)
+        state.playerPath = []; // Hide an obsolete route at the next HUD publication without replacing the state tick mutates.
+      if (!playerPlanning.current && playerRouteKey !== lastPlayerRoute.current) {
+        playerPlanning.current = true;
+        lastPlayerRoute.current = playerRouteKey;
+        const runId = state.runId;
+        const algorithm = state.algorithm;
+        paths(grid, [{ start: playerStart, goal: evacuation }], algorithm)
+          .then((results) => {
+            const current = useGame.getState();
+            const currentCell = cell(current.x, current.z);
+            if (
+              !alive.current ||
+              current.runId !== runId ||
+              !current.showPaths ||
+              current.algorithm !== algorithm ||
+              currentCell[0] !== playerStart[0] ||
+              currentCell[1] !== playerStart[1]
+            )
+              return; // Late guidance must not overwrite a new mission, algorithm or player position.
+            current.set({ playerPath: results[0].success ? results[0].path : [] });
+          })
+          .catch(() => {
+            const current = useGame.getState();
+            if (!alive.current || current.runId !== runId) return;
+            current.set({ playerPath: [] }); // Guidance never fabricates a route when Python is unavailable.
+          })
+          .finally(() => {
+            playerPlanning.current = false;
+          });
+      }
     }
     if (!state.playing || state.aiStatus !== "Python AI online") {
       look.current = { x: 0, y: 0 }; // Briefings and failed AI cannot queue a surprise camera turn.
