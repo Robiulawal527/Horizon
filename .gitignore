@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+.venv/
+__pycache__/
+.pytest_cache/
+*.joblib
+.env*
+
+*.tsbuildinfo
+
+release/
+datasets/gameplay/*
+!datasets/gameplay/README.md

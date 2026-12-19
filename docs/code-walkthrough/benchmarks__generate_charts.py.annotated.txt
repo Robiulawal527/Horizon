@@ -1,0 +1,45 @@
+SOURCE: benchmarks/generate_charts.py
+SHA256: f5d7b25c82f7a102417d30bc0b819ce973e876d30ee930c27251fa20ac2a3184
+PURPOSE: the generate charts module
+STUDY COPY ONLY — open the original source to run or edit the project.
+
+0001 | """Plot existing measured CSV rows; this module never invents experiment values."""                  | EXPLANATION: Continue the surrounding the generate charts module definition; read this line together with its enclosing function.
+0002 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0003 | from pathlib import Path  # Save charts to an explicit output directory.                             | EXPLANATION: Save charts to an explicit output directory.
+0004 | import matplotlib  # A headless backend works without a GUI session.                                 | EXPLANATION: A headless backend works without a GUI session.
+0005 | matplotlib.use('Agg')  # Select before importing pyplot.                                             | EXPLANATION: Select before importing pyplot.
+0006 | import matplotlib.pyplot as plt  # Matplotlib generates standalone exportable PNG artifacts.         | EXPLANATION: Matplotlib generates standalone exportable PNG artifacts.
+0007 | import pandas as pd  # Group measured rows by method and map size.                                   | EXPLANATION: Group measured rows by method and map size.
+0008 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0009 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0010 | def generate(csv_path='results/search.csv', output_dir='results/charts'):                            | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0011 |     data = pd.read_csv(csv_path)  # Read actual exported measurements only.                          | EXPLANATION: Read actual exported measurements only.
+0012 |     required = {'algorithm', 'problem', 'rep', 'size', 'execution_time', 'nodes_expanded', 'path_length', 'path_cost', 'peak_memory', 'success'}  # Expected native result schema. | EXPLANATION: Expected native result schema.
+0013 |     if data.empty or not required <= set(data.columns):  # An empty/malformed CSV cannot produce meaningful comparison figures. | EXPLANATION: An empty/malformed CSV cannot produce meaningful comparison figures.
+0014 |         raise ValueError('Expected nonempty measured search CSV with native benchmark columns')  # Fail clearly instead of drawing fake bars. | EXPLANATION: Fail clearly instead of drawing fake bars.
+0015 |     destination = Path(output_dir)  # Charts can be regenerated independently from the experiment.   | EXPLANATION: Charts can be regenerated independently from the experiment.
+0016 |     destination.mkdir(parents=True, exist_ok=True)  # Standalone use works on a fresh checkout.      | EXPLANATION: Standalone use works on a fresh checkout.
+0017 |     units = {'execution_time': 'Execution time (seconds)', 'nodes_expanded': 'Nodes expanded', 'path_length': 'Path length (moves)', 'path_cost': 'Weighted entry cost', 'peak_memory': 'Peak traced Python allocation (bytes)', 'success': 'Success fraction'}  # State the metric and unit accurately. | EXPLANATION: State the metric and unit accurately.
+0018 |     problem_count = data.problem.nunique()  # Derive the title from real inputs, not hard-coded run counts. | EXPLANATION: Derive the title from real inputs, not hard-coded run counts.
+0019 |     repeat_count = data.rep.nunique()  # Timing repeats are not independent map instances.           | EXPLANATION: Timing repeats are not independent map instances.
+0020 |     for metric, label in units.items():  # Produce one readable comparison figure per metric.        | EXPLANATION: Produce one readable comparison figure per metric.
+0021 |         values = data[data.success == 1] if metric in ('path_length', 'path_cost') else data  # Failure cost zero must not look like a better solution. | EXPLANATION: Failure cost zero must not look like a better solution.
+0022 |         means = values.groupby('algorithm')[metric].mean()  # Descriptive mean, not a significance claim. | EXPLANATION: Descriptive mean, not a significance claim.
+0023 |         figure, axis = plt.subplots(figsize=(7, 4))  # A modest standalone figure fits reports.      | EXPLANATION: A modest standalone figure fits reports.
+0024 |         means.plot.bar(ax=axis, color='#66a65c')  # Plot only actual aggregate values.               | EXPLANATION: Plot only actual aggregate values.
+0025 |         axis.set_ylabel(label)  # Label units rather than leaving raw internal identifiers.          | EXPLANATION: Label units rather than leaving raw internal identifiers.
+0026 |         axis.set_title(f'Measured native search · {problem_count} problems × {repeat_count} repeats')  # Disclose the experiment scope. | EXPLANATION: Disclose the experiment scope.
+0027 |         figure.tight_layout()  # Prevent title/axis clipping in the PNG.                             | EXPLANATION: Prevent title/axis clipping in the PNG.
+0028 |         figure.savefig(destination / f'{metric}.png', dpi=160)  # Save an exportable scientific figure. | EXPLANATION: Save an exportable scientific figure.
+0029 |         plt.close(figure)  # Release memory before the next figure.                                  | EXPLANATION: Release memory before the next figure.
+0030 |     figure, axis = plt.subplots(figsize=(7, 4))  # Map-size scaling is a different comparison.       | EXPLANATION: Map-size scaling is a different comparison.
+0031 |     data.groupby(['size', 'algorithm']).execution_time.mean().unstack().plot(ax=axis, marker='o')  # One curve per method. | EXPLANATION: One curve per method.
+0032 |     axis.set_xlabel('Grid side length (cells)')  # 20 means a 20×20 map.                             | EXPLANATION: 20 means a 20×20 map.
+0033 |     axis.set_ylabel('Mean execution time (seconds)')  # These are native, uninstrumented timing measurements. | EXPLANATION: These are native, uninstrumented timing measurements.
+0034 |     figure.tight_layout()  # Fit legend and labels.                                                  | EXPLANATION: Fit legend and labels.
+0035 |     figure.savefig(destination / 'scalability.png', dpi=160)  # Save the size-scaling evidence.      | EXPLANATION: Save the size-scaling evidence.
+0036 |     plt.close(figure)  # No interactive rendering is required.                                       | EXPLANATION: No interactive rendering is required.
+0037 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0038 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0039 | if __name__ == '__main__':                                                                           | EXPLANATION: Choose behavior according to the displayed condition; only the matching branch runs.
+0040 |     generate()  # Use the default measured native CSV, without running or fabricating new experiments. | EXPLANATION: Use the default measured native CSV, without running or fabricating new experiments.

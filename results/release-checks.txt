@@ -1,0 +1,15 @@
+DEADZONE 3D AI 1.1.0 — 30 November 2026
+Strict TypeScript: PASS
+Navigation/spawn/radius collision tests: PASS
+Full Normal mission with Python A*: PASS (12 kills; 3 waves; 3 supplies; victory 96.4 simulation seconds)
+Worker protocol/crash/timeout/retry tests: PASS
+Exact-session local storage tests: PASS
+Python pytest: 40 PASS (clean scientific environment, 5.52 seconds after warm-up)
+Native search measurements: 360 exported
+Pursuit comparisons: 24 exported
+Measured chart PNGs: 9 regenerated
+Chrome smoke: readiness gate, move, kill, reload, pause/resume, Arena comparison and analytics PASS
+Production static build: PASS
+Static HTTP server checks: PASS
+GitHub CI: configured, not executed here
+Hosted publication status is reported separately; these local checks do not establish publication success.

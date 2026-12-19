@@ -1,0 +1,1 @@
+Use genuine consented gameplay JSON for ML. Do not generate labeled training rows. Moving AI imports are optional and not yet bundled; see docs/DATASET.md for source, terrain interpretation and cardinal-distance limitations.

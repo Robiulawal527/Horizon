@@ -1,0 +1,8 @@
+# Dataset protocol
+Moving AI grid benchmarks: https://movingai.com/benchmarks/grids.html . The parser accepts standard `type octile` maps and versioned scenario files, verifies dimensions, interprets '.'/'G' as cost 1, swamp 'S' as cost 2, and @/O/T/W as impassable. Custom terrain-map encodings require a separate documented mapping and are rejected when unknown.
+
+No external Moving AI map has been bundled or measured in the initial run. The generated search CSV uses seeded local maps, not Moving AI. Put downloaded maps/scenarios in datasets/moving_ai and keep provenance, license and selected scenario identifiers. File scenario coordinates are x/y and converted to row/column. Recorded octile reference distances are retained but NEVER compared to four-directional costs; compute a cardinal UCS reference instead.
+
+Native benchmark generates 30 deterministic weighted problems with seed 17, dimensions 20/40/60/100 and density settings 0.1/0.2/0.3. A weighted interior corridor is carved for feasibility, so the resulting actual density differs from the generation parameter. This known bias limits generalization. Browser benchmark uses the single gameplay city, so its timings are a separate experiment and should not be merged with native data.
+
+Supervised ML uses only actual opted-in gameplay. No genuine sessions exist at creation time. Snapshot features exclude outcomes and future events; completed-session outcome is the binary target. Exclude uncompleted sessions. Session grouping avoids snapshots crossing train/test; player identity is not collected, so repeat-player separation is unavailable. Browser-local data can be exported or deleted; it is never uploaded automatically.

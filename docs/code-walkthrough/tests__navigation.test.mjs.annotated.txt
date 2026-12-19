@@ -1,0 +1,31 @@
+SOURCE: tests/navigation.test.mjs
+SHA256: 4675639922dcb02163f82633bd4012cbd401bbf34be20ffc23d5b5bf18c90ad3
+PURPOSE: the navigation.test module
+STUDY COPY ONLY — open the original source to run or edit the project.
+
+0001 | import assert from "node:assert/strict";                                                             | EXPLANATION: Import the named dependency used for the navigation.test module.
+0002 | import {                                                                                             | EXPLANATION: Import the named dependency used for the navigation.test module.
+0003 |   walkable,                                                                                          | EXPLANATION: Continue the surrounding the navigation.test module definition; read this line together with its enclosing function.
+0004 |   cell,                                                                                              | EXPLANATION: Continue the surrounding the navigation.test module definition; read this line together with its enclosing function.
+0005 |   world,                                                                                             | EXPLANATION: Continue the surrounding the navigation.test module definition; read this line together with its enclosing function.
+0006 |   grid,                                                                                              | EXPLANATION: Continue the surrounding the navigation.test module definition; read this line together with its enclosing function.
+0007 |   supplies,                                                                                          | EXPLANATION: Continue the surrounding the navigation.test module definition; read this line together with its enclosing function.
+0008 |   spawns,                                                                                            | EXPLANATION: Continue the surrounding the navigation.test module definition; read this line together with its enclosing function.
+0009 |   makeGrid,                                                                                          | EXPLANATION: Continue the surrounding the navigation.test module definition; read this line together with its enclosing function.
+0010 | } from "../lib/world.ts";                                                                            | EXPLANATION: Continue the surrounding the navigation.test module definition; read this line together with its enclosing function.
+0011 | assert.deepEqual(cell(6, 6), [2, 2]);                                                                | EXPLANATION: Call the displayed object's method as part of the navigation.test module.
+0012 | assert.deepEqual(world([2, 3]), [9, 0, 6]);                                                          | EXPLANATION: Call the displayed object's method as part of the navigation.test module.
+0013 | assert.equal(walkable(0, 0), false);                                                                 | EXPLANATION: Call the displayed object's method as part of the navigation.test module.
+0014 | assert.equal(walkable(6, 6), true);                                                                  | EXPLANATION: Call the displayed object's method as part of the navigation.test module.
+0015 | assert.equal(walkable(10.4, 16.5), false);                                                           | EXPLANATION: Call the displayed object's method as part of the navigation.test module.
+0016 | for (const [r, c] of [...supplies, ...spawns]) assert.ok(grid[r][c]);                                | EXPLANATION: Repeat the following operation over the displayed items or while the condition remains true.
+0017 | assert.equal(walkable(NaN, 6), false); // Invalid world coordinates cannot bypass collision.         | EXPLANATION: Invalid world coordinates cannot bypass collision.
+0018 | assert.equal(walkable(6, Infinity), false); // Reject an infinite position explicitly.               | EXPLANATION: Reject an infinite position explicitly.
+0019 | assert.equal(walkable(6, 6, grid, -1), false); // A negative footprint is not a valid collision body. | EXPLANATION: A negative footprint is not a valid collision body.
+0020 | assert.equal(walkable(0, 0, [[Infinity]], 0), false); // Nonfinite terrain is not traversable.       | EXPLANATION: Nonfinite terrain is not traversable.
+0021 | assert.deepEqual(makeGrid(20, 17), makeGrid(20, 17)); // The same seed must recreate identical terrain costs. | EXPLANATION: The same seed must recreate identical terrain costs.
+0022 | for (const size of [0, 2, 20.5, 101, NaN])                                                           | EXPLANATION: Repeat the following operation over the displayed items or while the condition remains true.
+0023 |   assert.throws(() => makeGrid(size), RangeError); // Bound malformed map settings.                  | EXPLANATION: Bound malformed map settings.
+0024 | console.log(                                                                                         | EXPLANATION: Call the displayed object's method as part of the navigation.test module.
+0025 |   "Navigation, authored spawns, deterministic maps and radius collision checks passed",              | EXPLANATION: Continue the surrounding the navigation.test module definition; read this line together with its enclosing function.
+0026 | );                                                                                                   | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.

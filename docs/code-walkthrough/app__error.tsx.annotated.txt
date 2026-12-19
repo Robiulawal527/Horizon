@@ -1,0 +1,29 @@
+SOURCE: app/error.tsx
+SHA256: 228b6f1c0b2c6ea5f6d86708551c0cc5f28211f98080dfdff8bf07374df3ddba
+PURPOSE: the error module
+STUDY COPY ONLY — open the original source to run or edit the project.
+
+0001 | "use client"; // Error recovery buttons require browser interaction.                                 | EXPLANATION: Error recovery buttons require browser interaction.
+0002 | export default function ErrorScreen({                                                                | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0003 |   retry,                                                                                             | EXPLANATION: Continue the surrounding the error module definition; read this line together with its enclosing function.
+0004 | }: {                                                                                                 | EXPLANATION: Continue the surrounding the error module definition; read this line together with its enclosing function.
+0005 |   error: unknown;                                                                                    | EXPLANATION: Continue the surrounding the error module definition; read this line together with its enclosing function.
+0006 |   retry: () => void;                                                                                 | EXPLANATION: Set the displayed field or configuration value used by the error module.
+0007 | }) {                                                                                                 | EXPLANATION: Continue the surrounding the error module definition; read this line together with its enclosing function.
+0008 |   return (                                                                                           | EXPLANATION: Return the computed value or rendered view to the caller.
+0009 |     // A genuine unexpected error gets a recovery screen rather than a blank page.                   | EXPLANATION: Explanatory comment; it does not execute as game logic.
+0010 |     <main className="mission-overlay">                                                               | EXPLANATION: Render a main element with the displayed properties.
+0011 |       <section className="briefing" role="alert">                                                    | EXPLANATION: Render a section element with the displayed properties.
+0012 |         <span className="eyebrow">CONNECTION TO SECTOR LOST</span>                                   | EXPLANATION: Render a span element with the displayed properties.
+0013 |         <h1>Let's get you back in.</h1>                                                              | EXPLANATION: Render a h1 element with the displayed properties.
+0014 |         <p>                                                                                          | EXPLANATION: Render a p element with the displayed properties.
+0015 |           The game could not finish rendering. Retry the scene, or reload the                        | EXPLANATION: Continue the surrounding the error module definition; read this line together with its enclosing function.
+0016 |           page in a desktop browser with WebGL enabled.                                              | EXPLANATION: Continue the surrounding the error module definition; read this line together with its enclosing function.
+0017 |         </p>                                                                                         | EXPLANATION: Close the named JSX view or 3D object; this is rendering structure.
+0018 |         <button className="primary" onClick={retry}>                                                 | EXPLANATION: Render a button element with the displayed properties.
+0019 |           Retry game                                                                                 | EXPLANATION: Continue the surrounding the error module definition; read this line together with its enclosing function.
+0020 |         </button>                                                                                    | EXPLANATION: Close the named JSX view or 3D object; this is rendering structure.
+0021 |       </section>                                                                                     | EXPLANATION: Close the named JSX view or 3D object; this is rendering structure.
+0022 |     </main>                                                                                          | EXPLANATION: Close the named JSX view or 3D object; this is rendering structure.
+0023 |   );                                                                                                 | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.
+0024 | }                                                                                                    | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.

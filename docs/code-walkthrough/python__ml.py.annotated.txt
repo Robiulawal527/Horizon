@@ -1,0 +1,137 @@
+SOURCE: python/ml.py
+SHA256: ce6388d35f713c369f401db000699273d5a092267847f844f888fd33e31eb7b6
+PURPOSE: genuine-data-only preprocessing, grouped training and model evaluation
+STUDY COPY ONLY — open the original source to run or edit the project.
+
+0001 | """Optional supervised extension: train only exported, completed genuine sessions.                   | EXPLANATION: Continue the surrounding genuine-data-only preprocessing, grouped training and model evaluation definition; read this line together with its enclosing function.
+0002 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0003 | No synthetic session generator exists here. Empty/insufficient logs are rejected                     | EXPLANATION: Continue the surrounding genuine-data-only preprocessing, grouped training and model evaluation definition; read this line together with its enclosing function.
+0004 | BEFORE importing scientific dependencies, so the core game needs no trained model.                   | EXPLANATION: Continue the surrounding genuine-data-only preprocessing, grouped training and model evaluation definition; read this line together with its enclosing function.
+0005 | """                                                                                                  | EXPLANATION: Continue the surrounding genuine-data-only preprocessing, grouped training and model evaluation definition; read this line together with its enclosing function.
+0006 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0007 | import argparse  # Parse a native command-line export path.                                          | EXPLANATION: Parse a native command-line export path.
+0008 | import json  # Genuine browser exports are JSON records.                                             | EXPLANATION: Genuine browser exports are JSON records.
+0009 | import math  # Reject nonfinite settings in the bounded adaptation rule.                             | EXPLANATION: Reject nonfinite settings in the bounded adaptation rule.
+0010 | import time  # Measure actual model fitting and prediction time.                                     | EXPLANATION: Measure actual model fitting and prediction time.
+0011 | from collections import defaultdict  # Group validation records without importing Pandas.            | EXPLANATION: Group validation records without importing Pandas.
+0012 | from pathlib import Path  # Read exports and save actual evaluation reports.                         | EXPLANATION: Read exports and save actual evaluation reports.
+0013 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0014 | FEATURES = ['elapsed', 'health', 'stamina', 'distance', 'supplies', 'nearby', 'damage', 'kills', 'difficulty', 'algorithm']  # Prediction-time information only. | EXPLANATION: Prediction-time information only.
+0015 | NUMERIC = FEATURES[:-2]  # Difficulty and algorithm are categorical strings.                         | EXPLANATION: Difficulty and algorithm are categorical strings.
+0016 | MINIMUM_SESSIONS = 10  # A safety gate, not a claim that ten sessions are statistically sufficient.  | EXPLANATION: A safety gate, not a claim that ten sessions are statistically sufficient.
+0017 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0018 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0019 | def completed_records(records):                                                                      | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0020 |     """Validate outcomes by session and exclude unfinished sessions without relabeling."""           | EXPLANATION: Continue the surrounding genuine-data-only preprocessing, grouped training and model evaluation definition; read this line together with its enclosing function.
+0021 |     if not isinstance(records, list) or not records:  # A missing dataset must fail without optional imports. | EXPLANATION: A missing dataset must fail without optional imports.
+0022 |         raise ValueError('Insufficient gameplay data: require 10 completed sessions and both outcomes')  # Never invent labels. | EXPLANATION: Never invent labels.
+0023 |     grouped = defaultdict(list)  # Snapshots from one session form an indivisible group.             | EXPLANATION: Snapshots from one session form an indivisible group.
+0024 |     for record in records:  # Inspect only records supplied by the user/export.                      | EXPLANATION: Inspect only records supplied by the user/export.
+0025 |         if not isinstance(record, dict) or not isinstance(record.get('session'), str) or not record['session'].strip(): | EXPLANATION: Choose behavior according to the displayed condition; only the matching branch runs.
+0026 |             raise ValueError('Each record requires a nonempty session identifier')  # Grouping needs a reliable key. | EXPLANATION: Grouping needs a reliable key.
+0027 |         grouped[record['session']].append(record)  # Preserve all snapshots of that session.         | EXPLANATION: Preserve all snapshots of that session.
+0028 |     completed = []  # Only fully labeled sessions may train a supervised model.                      | EXPLANATION: Only fully labeled sessions may train a supervised model.
+0029 |     outcomes = set()  # Both failure and survival must be observed genuinely.                        | EXPLANATION: Both failure and survival must be observed genuinely.
+0030 |     completed_sessions = 0  # Count independent sessions rather than many correlated snapshots.      | EXPLANATION: Count independent sessions rather than many correlated snapshots.
+0031 |     for snapshots in grouped.values():  # Check every group before any train/test split.             | EXPLANATION: Check every group before any train/test split.
+0032 |         labels = [row.get('survived') for row in snapshots]  # Outcome is a target, never an input feature. | EXPLANATION: Outcome is a target, never an input feature.
+0033 |         if any(value not in (None, 0, 1) for value in labels):  # Reject malformed targets before putting them in a set. | EXPLANATION: Reject malformed targets before putting them in a set.
+0034 |             raise ValueError('survived must be 0, 1, or absent for an unfinished session')  # Labels must be binary scalars. | EXPLANATION: Labels must be binary scalars.
+0035 |         observed = {value for value in labels if value is not None}  # Missing labels identify unfinished sessions. | EXPLANATION: Missing labels identify unfinished sessions.
+0036 |         if not observed <= {0, 1}:  # Only binary outcomes are defined by the project.               | EXPLANATION: Only binary outcomes are defined by the project.
+0037 |             raise ValueError('survived must be 0, 1, or absent for an unfinished session')  # Reject ambiguous targets. | EXPLANATION: Reject ambiguous targets.
+0038 |         if len(observed) > 1:  # A session cannot both survive and fail.                             | EXPLANATION: A session cannot both survive and fail.
+0039 |             raise ValueError('Inconsistent session outcomes')  # Do not average conflicting outcomes. | EXPLANATION: Do not average conflicting outcomes.
+0040 |         if any(value is None for value in labels):  # Partially/unlabeled sessions are not complete exports. | EXPLANATION: Partially/unlabeled sessions are not complete exports.
+0041 |             continue  # Exclude the entire session rather than infer the remaining labels.           | EXPLANATION: Exclude the entire session rather than infer the remaining labels.
+0042 |         completed.extend(snapshots)  # Keep genuine prediction-time rows unchanged.                  | EXPLANATION: Keep genuine prediction-time rows unchanged.
+0043 |         outcomes.update(observed)  # Remember which target classes are available.                    | EXPLANATION: Remember which target classes are available.
+0044 |         completed_sessions += 1  # One group contributes one independent session count.              | EXPLANATION: One group contributes one independent session count.
+0045 |     if completed_sessions < MINIMUM_SESSIONS or outcomes != {0, 1}:  # Block unreliable or one-class training requests. | EXPLANATION: Block unreliable or one-class training requests.
+0046 |         raise ValueError('Insufficient gameplay data: require 10 completed sessions and both outcomes')  # No fabricated fallback dataset. | EXPLANATION: No fabricated fallback dataset.
+0047 |     return completed  # Downstream training receives only validated completed groups.                | EXPLANATION: Downstream training receives only validated completed groups.
+0048 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0049 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0050 | def train(records, output='results/ml.json'):                                                        | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0051 |     rows = completed_records(records)  # Data gate runs before loading heavy optional libraries.     | EXPLANATION: Data gate runs before loading heavy optional libraries.
+0052 |     import numpy as np  # Missing numeric values use the standard NaN marker.                        | EXPLANATION: Missing numeric values use the standard NaN marker.
+0053 |     import pandas as pd  # Tabular processing is isolated to this native extension.                  | EXPLANATION: Tabular processing is isolated to this native extension.
+0054 |     from sklearn.base import clone  # Give each model its own independent preprocessing estimator.   | EXPLANATION: Give each model its own independent preprocessing estimator.
+0055 |     from sklearn.compose import ColumnTransformer  # Apply separate numeric/categorical transformations. | EXPLANATION: Apply separate numeric/categorical transformations.
+0056 |     from sklearn.impute import SimpleImputer  # Fit missing-value replacements on training data only. | EXPLANATION: Fit missing-value replacements on training data only.
+0057 |     from sklearn.preprocessing import OneHotEncoder, StandardScaler  # Encode categories and scale numeric features. | EXPLANATION: Encode categories and scale numeric features.
+0058 |     from sklearn.pipeline import Pipeline  # Keep preprocessing inside every training/CV fold.       | EXPLANATION: Keep preprocessing inside every training/CV fold.
+0059 |     from sklearn.model_selection import GroupShuffleSplit, StratifiedGroupKFold, cross_val_score  # Keep session snapshots together. | EXPLANATION: Keep session snapshots together.
+0060 |     from sklearn.neighbors import KNeighborsClassifier  # Distance-based supervised classifier.      | EXPLANATION: Distance-based supervised classifier.
+0061 |     from sklearn.naive_bayes import GaussianNB  # Conditional-independence probability baseline.     | EXPLANATION: Conditional-independence probability baseline.
+0062 |     from sklearn.linear_model import LogisticRegression  # Linear probabilistic decision boundary.   | EXPLANATION: Linear probabilistic decision boundary.
+0063 |     from sklearn.ensemble import RandomForestClassifier  # Ensemble of decision trees.               | EXPLANATION: Ensemble of decision trees.
+0064 |     from sklearn.neural_network import MLPClassifier  # Small feed-forward neural classifier.        | EXPLANATION: Small feed-forward neural classifier.
+0065 |     from sklearn.metrics import accuracy_score, precision_recall_fscore_support, confusion_matrix  # Actual holdout metrics. | EXPLANATION: Actual holdout metrics.
+0066 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0067 |     frame = pd.DataFrame(rows)  # Convert only validated genuine observations.                       | EXPLANATION: Convert only validated genuine observations.
+0068 |     for feature in FEATURES:  # Missing feature keys are handled, not confused with missing targets. | EXPLANATION: Missing feature keys are handled, not confused with missing targets.
+0069 |         if feature not in frame:  # A device/export may omit a prediction-time feature.              | EXPLANATION: A device/export may omit a prediction-time feature.
+0070 |             frame[feature] = np.nan  # The training pipeline will impute it without future information. | EXPLANATION: The training pipeline will impute it without future information.
+0071 |     for feature in NUMERIC:  # Parse invalid/missing numeric observations consistently.              | EXPLANATION: Parse invalid/missing numeric observations consistently.
+0072 |         frame[feature] = pd.to_numeric(frame[feature], errors='coerce')  # Unparseable values become missing. | EXPLANATION: Unparseable values become missing.
+0073 |         frame[feature] = frame[feature].replace([np.inf, -np.inf], np.nan)  # Infinite telemetry is not a usable feature. | EXPLANATION: Infinite telemetry is not a usable feature.
+0074 |     frame[['difficulty', 'algorithm']] = frame[['difficulty', 'algorithm']].replace({None: np.nan})  # Imputers need a consistent missing marker. | EXPLANATION: Imputers need a consistent missing marker.
+0075 |     splitter = GroupShuffleSplit(n_splits=1, test_size=.3, random_state=17)  # Reproducible session-level holdout. | EXPLANATION: Reproducible session-level holdout.
+0076 |     train_index, test_index = next(splitter.split(frame, groups=frame.session))  # Split BEFORE fitting transformations. | EXPLANATION: Split BEFORE fitting transformations.
+0077 |     training_rows = frame.iloc[train_index]  # All snapshots from selected training sessions.        | EXPLANATION: All snapshots from selected training sessions.
+0078 |     test_rows = frame.iloc[test_index]  # Entire held-out sessions remain unseen during fitting.     | EXPLANATION: Entire held-out sessions remain unseen during fitting.
+0079 |     if training_rows.survived.nunique() < 2 or test_rows.survived.nunique() < 2:  # A grouped split may lack a target class. | EXPLANATION: A grouped split may lack a target class.
+0080 |         raise ValueError('Insufficient outcome diversity in grouped split')  # Ask for more genuine sessions, not a hand-picked flattering split. | EXPLANATION: Ask for more genuine sessions, not a hand-picked flattering split.
+0081 |     numeric = Pipeline([('impute', SimpleImputer(strategy='median', keep_empty_features=True)), ('scale', StandardScaler())])  # Training-fold median then normalization. | EXPLANATION: Training-fold median then normalization.
+0082 |     categorical = Pipeline([('impute', SimpleImputer(strategy='most_frequent', keep_empty_features=True)), ('encode', OneHotEncoder(handle_unknown='ignore', sparse_output=False))])  # Unseen test categories do not crash prediction. | EXPLANATION: Unseen test categories do not crash prediction.
+0083 |     preprocess = ColumnTransformer([('numeric', numeric, NUMERIC), ('category', categorical, ['difficulty', 'algorithm'])])  # Target/session columns are excluded explicitly. | EXPLANATION: Target/session columns are excluded explicitly.
+0084 |     models = {  # Every model receives the same groups, feature list and preprocessing policy.       | EXPLANATION: Every model receives the same groups, feature list and preprocessing policy.
+0085 |         'knn': KNeighborsClassifier(n_neighbors=3 if len(training_rows) >= 9 else 1),  # Small K also remains valid in grouped CV folds. | EXPLANATION: Small K also remains valid in grouped CV folds.
+0086 |         'naive_bayes': GaussianNB(),  # Gaussian likelihood assumptions form a simple baseline.      | EXPLANATION: Gaussian likelihood assumptions form a simple baseline.
+0087 |         'logistic': LogisticRegression(max_iter=1000),  # Increase iteration cap rather than suppress convergence warnings. | EXPLANATION: Increase iteration cap rather than suppress convergence warnings.
+0088 |         'random_forest': RandomForestClassifier(n_estimators=100, random_state=17),  # Seed the stochastic ensemble. | EXPLANATION: Seed the stochastic ensemble.
+0089 |         'mlp': MLPClassifier(hidden_layer_sizes=(32, 16), max_iter=500, random_state=17),  # A small explainable ANN extension. | EXPLANATION: A small explainable ANN extension.
+0090 |     }                                                                                                | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.
+0091 |     results = []  # No evaluation values exist until actual fitting/prediction happens.              | EXPLANATION: No evaluation values exist until actual fitting/prediction happens.
+0092 |     for name, estimator in models.items():  # Evaluate the five requested supervised families.       | EXPLANATION: Evaluate the five requested supervised families.
+0093 |         pipeline = Pipeline([('preprocess', clone(preprocess)), ('model', estimator)])  # Fit transformations only through the pipeline. | EXPLANATION: Fit transformations only through the pipeline.
+0094 |         begin = time.perf_counter()  # Start training-time measurement.                              | EXPLANATION: Start training-time measurement.
+0095 |         pipeline.fit(training_rows[FEATURES], training_rows.survived)  # Target is supplied separately from X. | EXPLANATION: Target is supplied separately from X.
+0096 |         training_time = time.perf_counter() - begin  # Actual preprocessing plus model fit time.     | EXPLANATION: Actual preprocessing plus model fit time.
+0097 |         begin = time.perf_counter()  # Start prediction timing separately.                           | EXPLANATION: Start prediction timing separately.
+0098 |         predicted = pipeline.predict(test_rows[FEATURES])  # Predict only on held-out sessions.      | EXPLANATION: Predict only on held-out sessions.
+0099 |         prediction_time = (time.perf_counter() - begin) / len(test_rows)  # Mean seconds per snapshot prediction. | EXPLANATION: Mean seconds per snapshot prediction.
+0100 |         precision, recall, f1, _ = precision_recall_fscore_support(test_rows.survived, predicted, average='binary', zero_division=0)  # Positive class is survival=1. | EXPLANATION: Positive class is survival=1.
+0101 |         cv_scores = None  # Insufficient independent groups means no invented cross-validation score. | EXPLANATION: Insufficient independent groups means no invented cross-validation score.
+0102 |         sessions_per_class = training_rows.groupby('survived').session.nunique()  # Count groups, not rows. | EXPLANATION: Count groups, not rows.
+0103 |         if sessions_per_class.min() >= 3:  # Three grouped folds need multiple sessions of each class. | EXPLANATION: Three grouped folds need multiple sessions of each class.
+0104 |             folds = StratifiedGroupKFold(3, shuffle=True, random_state=17)  # Keep the same session out of both sides of every fold. | EXPLANATION: Keep the same session out of both sides of every fold.
+0105 |             cv_scores = cross_val_score(pipeline, training_rows[FEATURES], training_rows.survived, groups=training_rows.session, cv=folds, scoring='f1', error_score='raise').tolist()  # Refit preprocessing inside each fold. | EXPLANATION: Refit preprocessing inside each fold.
+0106 |         results.append({'model': name, 'accuracy': accuracy_score(test_rows.survived, predicted), 'precision': precision, 'recall': recall, 'f1': f1, 'confusion_matrix': confusion_matrix(test_rows.survived, predicted, labels=[0, 1]).tolist(), 'training_time': training_time, 'prediction_time': prediction_time, 'cv_f1': cv_scores})  # Record only measured outputs. | EXPLANATION: Record only measured outputs.
+0107 |     report = {'features': FEATURES, 'train_sessions': training_rows.session.unique().tolist(), 'test_sessions': test_rows.session.unique().tolist(), 'results': results, 'unit_of_evaluation': 'snapshot; split/grouped by session'}  # Make the split auditable. | EXPLANATION: Make the split auditable.
+0108 |     Path(output).parent.mkdir(parents=True, exist_ok=True)  # Create the requested report directory. | EXPLANATION: Create the requested report directory.
+0109 |     Path(output).write_text(json.dumps(report, indent=2), encoding='utf-8')  # Save real evaluation evidence. | EXPLANATION: Save real evaluation evidence.
+0110 |     return report  # No model is automatically deployed into the game.                               | EXPLANATION: No model is automatically deployed into the game.
+0111 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0112 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0113 | def adapt(current, probability=None, health=100):                                                    | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0114 |     """A bounded rule, not an automatic claim of reliable learned adaptation."""                     | EXPLANATION: Continue the surrounding genuine-data-only preprocessing, grouped training and model evaluation definition; read this line together with its enclosing function.
+0115 |     values = [current, health] + ([] if probability is None else [probability])  # Validate all supplied numeric settings. | EXPLANATION: Validate all supplied numeric settings.
+0116 |     if not all(isinstance(value, (int, float)) and math.isfinite(value) for value in values) or (probability is not None and not 0 <= probability <= 1): | EXPLANATION: Choose behavior according to the displayed condition; only the matching branch runs.
+0117 |         raise ValueError('Require finite values and a probability between zero and one')  # Invalid predictions must not control difficulty. | EXPLANATION: Invalid predictions must not control difficulty.
+0118 |     target = .85 if health < 30 else 1.0  # Rule-based fallback when no trained prediction exists.   | EXPLANATION: Rule-based fallback when no trained prediction exists.
+0119 |     if probability is not None:  # A separately validated model could supply this probability later. | EXPLANATION: A separately validated model could supply this probability later.
+0120 |         target = .85 if probability < .35 else 1.15 if probability > .75 else 1.0  # Low survival probability eases the challenge. | EXPLANATION: Low survival probability eases the challenge.
+0121 |     change = max(-.02, min(.02, target - current))  # Each call changes the multiplier gradually.    | EXPLANATION: Each call changes the multiplier gradually.
+0122 |     return max(.75, min(1.25, current + change))  # Hard bounds prevent runaway difficulty.          | EXPLANATION: Hard bounds prevent runaway difficulty.
+0123 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0124 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0125 | if __name__ == '__main__':                                                                           | EXPLANATION: Choose behavior according to the displayed condition; only the matching branch runs.
+0126 |     parser = argparse.ArgumentParser(description=__doc__)  # Explain the native-only extension at the command line. | EXPLANATION: Explain the native-only extension at the command line.
+0127 |     parser.add_argument('logs')  # Require an explicit genuine gameplay export path.                 | EXPLANATION: Require an explicit genuine gameplay export path.
+0128 |     args = parser.parse_args()  # Read the caller's selected file.                                   | EXPLANATION: Read the caller's selected file.
+0129 |     try:                                                                                             | EXPLANATION: Handle a recoverable failure and perform the indicated error or cleanup behavior.
+0130 |         train(json.loads(Path(args.logs).read_text(encoding='utf-8')))  # Never generate replacement observations. | EXPLANATION: Never generate replacement observations.
+0131 |     except (ValueError, OSError) as error:                                                           | EXPLANATION: Handle a recoverable failure and perform the indicated error or cleanup behavior.
+0132 |         parser.exit(1, f'{error}\n')  # A clear failure replaces fabricated training/evaluation output. | EXPLANATION: A clear failure replaces fabricated training/evaluation output.

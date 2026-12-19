@@ -1,0 +1,50 @@
+SOURCE: public/ai-worker.js
+SHA256: 222045c4c72a5a3731a95aba2bc3970f4fb4af11b3359e062480fb671a54ace5
+PURPOSE: the ai-worker module
+STUDY COPY ONLY — open the original source to run or edit the project.
+
+0001 | // One dedicated worker owns Python; rendering and input stay on the main thread.                    | EXPLANATION: Explanatory comment; it does not execute as game logic.
+0002 | let runtime; // Cache a healthy initialization promise for later pathfinding batches.                | EXPLANATION: Cache a healthy initialization promise for later pathfinding batches.
+0003 | let chain = Promise.resolve(); // Serialize requests because they share one Python interpreter.      | EXPLANATION: Serialize requests because they share one Python interpreter.
+0004 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0005 | async function initialize() {                                                                        | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0006 |   const { loadPyodide } = await import(                                                              | EXPLANATION: Create the named local value or reference for the ai-worker module.
+0007 |     "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.mjs"                                      | EXPLANATION: Continue the surrounding the ai-worker module definition; read this line together with its enclosing function.
+0008 |   ); // Pin a compatible WebAssembly Python runtime.                                                 | EXPLANATION: Pin a compatible WebAssembly Python runtime.
+0009 |   const python = await loadPyodide(); // Load Python without downloading optional scientific libraries. | EXPLANATION: Load Python without downloading optional scientific libraries.
+0010 |   const controller = new AbortController(); // A missing Python source file must have a bounded network wait. | EXPLANATION: A missing Python source file must have a bounded network wait.
+0011 |   const timer = setTimeout(() => controller.abort(), 20_000); // Stop the source fetch if the host does not answer. | EXPLANATION: Stop the source fetch if the host does not answer.
+0012 |   try {                                                                                              | EXPLANATION: Handle a recoverable failure and perform the indicated error or cleanup behavior.
+0013 |     const response = await fetch("/python/ai.py", {                                                  | EXPLANATION: Create the named local value or reference for the ai-worker module.
+0014 |       signal: controller.signal,                                                                     | EXPLANATION: Continue the surrounding the ai-worker module definition; read this line together with its enclosing function.
+0015 |     }); // Reuse the exact manual algorithms tested by native Python.                                | EXPLANATION: Reuse the exact manual algorithms tested by native Python.
+0016 |     if (!response.ok) throw new Error("Python source unavailable"); // HTTP errors must not be evaluated as Python source. | EXPLANATION: HTTP errors must not be evaluated as Python source.
+0017 |     await python.runPythonAsync(await response.text()); // Define the renderer-independent algorithm functions once. | EXPLANATION: Define the renderer-independent algorithm functions once.
+0018 |     return python; // Reuse this interpreter after successful initialization.                        | EXPLANATION: Reuse this interpreter after successful initialization.
+0019 |   } finally {                                                                                        | EXPLANATION: Continue the surrounding the ai-worker module definition; read this line together with its enclosing function.
+0020 |     clearTimeout(timer); // Release the fetch timeout after success or failure.                      | EXPLANATION: Release the fetch timeout after success or failure.
+0021 |   }                                                                                                  | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.
+0022 | }                                                                                                    | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.
+0023 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0024 | self.onmessage = ({ data }) => {                                                                     | EXPLANATION: Set the displayed field or configuration value used by the ai-worker module.
+0025 |   // Accept ID-tagged batches from lib/ai.ts.                                                        | EXPLANATION: Explanatory comment; it does not execute as game logic.
+0026 |   const run = async () => {                                                                          | EXPLANATION: Create the named local value or reference for the ai-worker module.
+0027 |     // Defer work until the previous request has finished using Python globals.                      | EXPLANATION: Explanatory comment; it does not execute as game logic.
+0028 |     try {                                                                                            | EXPLANATION: Handle a recoverable failure and perform the indicated error or cleanup behavior.
+0029 |       runtime ||= initialize(); // The first request starts Python; later requests reuse it.         | EXPLANATION: The first request starts Python; later requests reuse it.
+0030 |       const python = await runtime; // Await a cold runtime without blocking browser rendering.      | EXPLANATION: Await a cold runtime without blocking browser rendering.
+0031 |       python.globals.set("request_payload", JSON.stringify(data.payload)); // Transfer endpoints and costs as safe JSON rather than executable code. | EXPLANATION: Transfer endpoints and costs as safe JSON rather than executable code.
+0032 |       const result = JSON.parse(                                                                     | EXPLANATION: Create the named local value or reference for the ai-worker module.
+0033 |         await python.runPythonAsync("batch_json(request_payload)"),                                  | EXPLANATION: Call the displayed object's method as part of the ai-worker module.
+0034 |       ); // Run the manual Python batch function and decode its standardized results.                | EXPLANATION: Run the manual Python batch function and decode its standardized results.
+0035 |       self.postMessage({ id: data.id, result }); // Return one result list to the matching caller.   | EXPLANATION: Return one result list to the matching caller.
+0036 |     } catch (error) {                                                                                | EXPLANATION: Continue the surrounding the ai-worker module definition; read this line together with its enclosing function.
+0037 |       runtime = undefined; // A failed startup must be retryable instead of permanently caching a rejected promise. | EXPLANATION: A failed startup must be retryable instead of permanently caching a rejected promise.
+0038 |       self.postMessage({                                                                             | EXPLANATION: Call the displayed object's method as part of the ai-worker module.
+0039 |         id: data.id,                                                                                 | EXPLANATION: Continue the surrounding the ai-worker module definition; read this line together with its enclosing function.
+0040 |         error: error instanceof Error ? error.message : String(error),                               | EXPLANATION: Call the displayed object's method as part of the ai-worker module.
+0041 |       }); // Explain a real failure rather than returning a fake route.                              | EXPLANATION: Explain a real failure rather than returning a fake route.
+0042 |     }                                                                                                | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.
+0043 |   };                                                                                                 | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.
+0044 |   chain = chain.then(run, run); // Even an unexpected previous rejection must not permanently stop the queue. | EXPLANATION: Even an unexpected previous rejection must not permanently stop the queue.
+0045 | };                                                                                                   | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.

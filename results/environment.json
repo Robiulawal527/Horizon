@@ -1,0 +1,9 @@
+{
+  "measured_at_utc": "2026-11-30T14:26:38.490371+00:00",
+  "python": "3.13.3",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "seed": 17,
+  "runs": 360,
+  "problem_sha256": "9f7b04cff7fb20aa8840d0c64401f7ef43ee9952d6d2e99df310859d65d8a4f7",
+  "memory": "Separate instrumented run per problem/algorithm; bytes; repeated across its three timing rows"
+}

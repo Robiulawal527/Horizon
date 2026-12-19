@@ -1,0 +1,41 @@
+SOURCE: components/game/GraphicsFallback.tsx
+SHA256: 5e64a4302505dc89745efa671772d87c50fa64e5ebb45b554b730113340dc280
+PURPOSE: the GraphicsFallback module
+STUDY COPY ONLY — open the original source to run or edit the project.
+
+0001 | "use client"; // WebGL creation and recovery happen only in the browser.                             | EXPLANATION: WebGL creation and recovery happen only in the browser.
+0002 | import { Component, useEffect } from "react"; // An error boundary catches real renderer failures, not hidden canvas fallback content. | EXPLANATION: An error boundary catches real renderer failures, not hidden canvas fallback content.
+0003 | import type { ReactNode } from "react"; // Describe nested scene content without importing a runtime renderer. | EXPLANATION: Describe nested scene content without importing a runtime renderer.
+0004 | import { useGame } from "@/lib/store"; // Report an actual graphics failure to the briefing.         | EXPLANATION: Report an actual graphics failure to the briefing.
+0005 | function GraphicsFallback() {                                                                        | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0006 |   useEffect(() => {                                                                                  | EXPLANATION: Set the displayed field or configuration value used by the GraphicsFallback module.
+0007 |     useGame                                                                                          | EXPLANATION: Continue the surrounding the GraphicsFallback module definition; read this line together with its enclosing function.
+0008 |       .getState()                                                                                    | EXPLANATION: Call the displayed object's method as part of the GraphicsFallback module.
+0009 |       .set({                                                                                         | EXPLANATION: Call the displayed object's method as part of the GraphicsFallback module.
+0010 |         aiStatus:                                                                                    | EXPLANATION: Continue the surrounding the GraphicsFallback module definition; read this line together with its enclosing function.
+0011 |           "3D graphics unavailable · enable WebGL or use a supported desktop browser",               | EXPLANATION: Continue the surrounding the GraphicsFallback module definition; read this line together with its enclosing function.
+0012 |         playing: false,                                                                              | EXPLANATION: Continue the surrounding the GraphicsFallback module definition; read this line together with its enclosing function.
+0013 |       }); // An invisible game must never keep running.                                              | EXPLANATION: An invisible game must never keep running.
+0014 |   }, []); // Report once for this failed scene instance.                                             | EXPLANATION: Report once for this failed scene instance.
+0015 |   return (                                                                                           | EXPLANATION: Return the computed value or rendered view to the caller.
+0016 |     <div className="graphics-fallback" role="alert">                                                 | EXPLANATION: Render a div element with the displayed properties.
+0017 |       <h2>3D graphics are unavailable</h2>                                                           | EXPLANATION: Render a h2 element with the displayed properties.
+0018 |       <p>                                                                                            | EXPLANATION: Render a p element with the displayed properties.
+0019 |         Use a desktop browser with WebGL enabled. The Algorithm Arena and                            | EXPLANATION: Continue the surrounding the GraphicsFallback module definition; read this line together with its enclosing function.
+0020 |         measured dashboard remain available.                                                         | EXPLANATION: Continue the surrounding the GraphicsFallback module definition; read this line together with its enclosing function.
+0021 |       </p>                                                                                           | EXPLANATION: Close the named JSX view or 3D object; this is rendering structure.
+0022 |     </div>                                                                                           | EXPLANATION: Close the named JSX view or 3D object; this is rendering structure.
+0023 |   ); // Preserve useful alternatives after a genuine error.                                          | EXPLANATION: Preserve useful alternatives after a genuine error.
+0024 | }                                                                                                    | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.
+0025 | export default class GraphicsBoundary extends Component<                                             | EXPLANATION: Continue the surrounding the GraphicsFallback module definition; read this line together with its enclosing function.
+0026 |   { children: ReactNode },                                                                           | EXPLANATION: Continue the surrounding the GraphicsFallback module definition; read this line together with its enclosing function.
+0027 |   { failed: boolean }                                                                                | EXPLANATION: Continue the surrounding the GraphicsFallback module definition; read this line together with its enclosing function.
+0028 | > {                                                                                                  | EXPLANATION: Continue the surrounding the GraphicsFallback module definition; read this line together with its enclosing function.
+0029 |   state = { failed: false }; // A normal canvas is assumed healthy until it actually throws.         | EXPLANATION: A normal canvas is assumed healthy until it actually throws.
+0030 |   static getDerivedStateFromError() {                                                                | EXPLANATION: Continue the surrounding the GraphicsFallback module definition; read this line together with its enclosing function.
+0031 |     return { failed: true };                                                                         | EXPLANATION: Return the computed value or rendered view to the caller.
+0032 |   } // React calls this only for a real descendant rendering failure.                                | EXPLANATION: React calls this only for a real descendant rendering failure.
+0033 |   render() {                                                                                         | EXPLANATION: Continue the surrounding the GraphicsFallback module definition; read this line together with its enclosing function.
+0034 |     return this.state.failed ? <GraphicsFallback /> : this.props.children;                           | EXPLANATION: Return the computed value or rendered view to the caller.
+0035 |   } // Do not mount side-effectful fallback content as a hidden canvas child.                        | EXPLANATION: Do not mount side-effectful fallback content as a hidden canvas child.
+0036 | }                                                                                                    | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.
